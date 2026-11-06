@@ -332,6 +332,88 @@
   }
 }
 
+/* ---------- Lightning cursor (fine pointers only, set from JS) ---------- */
+
+.has-lightning-cursor,
+.has-lightning-cursor * {
+  cursor: none !important;
+}
+
+/* ---------- Cinematic hero name ---------- */
+
+.name-word {
+  display: inline-block;
+  white-space: nowrap;
+  perspective: 900px;
+}
+
+.name-letter {
+  display: inline-block;
+  /* Extra paint room for descenders (j, p) without changing the line box */
+  padding-block: 0.12em;
+  margin-block: -0.12em;
+  animation:
+    name-letter-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
+    name-shimmer 0.55s ease-in-out;
+  animation-delay:
+    calc(0.9s + var(--i) * 55ms),
+    calc(2.05s + var(--i) * 40ms);
+}
+
+.name-letter-gradient {
+  background-image: var(--gradient-accent);
+  background-size: var(--word-w, 100%) 100%;
+  background-position: calc(-1 * var(--x, 0px)) 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@keyframes name-letter-in {
+  0% {
+    opacity: 0;
+    filter: blur(14px) drop-shadow(0 0 0 transparent);
+    transform: translate3d(var(--dx), 0.3em, 0) scale(1.6) rotateX(65deg) rotateY(-20deg);
+  }
+  62% {
+    opacity: 1;
+    filter: blur(0) drop-shadow(0 0 0.22em var(--brand-cyan));
+    transform: translate3d(0, 0, 0) scale(0.98) rotateX(0) rotateY(0);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0) drop-shadow(0 0 0 transparent);
+    transform: none;
+  }
+}
+
+@keyframes name-shimmer {
+  0%,
+  100% {
+    filter: brightness(1) drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    filter: brightness(1.7) drop-shadow(0 0 0.16em var(--brand-cyan));
+  }
+}
+
+@keyframes name-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-letter {
+    animation: name-fade 0.6s ease both;
+    animation-delay: 0.2s;
+  }
+}
+
 /* Slightly smaller hero name on wide screens when the photo shares the row */
 @media (min-width: 64rem) {
   .hero-split .hero-title {

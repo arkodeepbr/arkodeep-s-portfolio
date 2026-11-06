@@ -9,7 +9,8 @@ export const profile = {
   firstName: "Arkodeep",
   lastName: "Banerjee",
   role: "Computer Science & Data Science Undergraduate",
-  location: "Patna, Bihar, India",
+  /** The first part (the city) is highlighted in the hero. */
+  location: "Bengaluru, Karnataka, India",
   email: "arkodeepbr10260@gmail.com",
   links: {
     github: "https://github.com/arkodeepbr",
