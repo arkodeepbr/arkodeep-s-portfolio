@@ -29,7 +29,7 @@ export function TopBar({ onSelect }: Pick<ChromeProps, "onSelect">) {
     <div className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-5 pt-5 sm:px-8 sm:pt-6">
       <button
         onClick={() => onSelect(0)}
-        className="glass flex h-10 items-center gap-2 rounded-full pl-1.5 pr-4 text-sm font-medium"
+        className="glass flex h-10 items-center gap-2 rounded-full pl-1.5 pr-1.5 text-sm sm:pr-4 font-medium"
         aria-label="Go to first slide"
       >
         <span className="bg-gradient-accent grid size-7 place-items-center rounded-full text-xs font-bold text-primary-foreground">
@@ -46,7 +46,7 @@ export function DotNav({ index, onSelect }: ChromeProps) {
   return (
     <nav
       aria-label="Slides"
-      className="fixed right-3 top-1/2 z-30 -translate-y-1/2 sm:right-6"
+      className="fixed right-6 top-1/2 z-30 hidden -translate-y-1/2 sm:block"
     >
       <ul className="flex flex-col items-end gap-3">
         {slides.map((s, i) => {

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
+import { useDeck } from "./DeckContext";
 import { Reveal } from "./Reveal";
 
 type SlideShellProps = {
-  number?: string;
   kicker?: string;
   title?: ReactNode;
   children: ReactNode;
@@ -16,7 +16,9 @@ type SlideShellProps = {
  * container (data-slide-scroll) so tall content stays reachable on small
  * screens; the deck only changes slide once this container hits its edge.
  */
-export function SlideShell({ number, kicker, title, children, className }: SlideShellProps) {
+export function SlideShell({ kicker, title, children, className }: SlideShellProps) {
+  const { index } = useDeck();
+  const number = String(index + 1).padStart(2, "0");
   return (
     <div data-slide-scroll className="no-scrollbar h-full w-full overflow-y-auto">
       <div
@@ -29,7 +31,7 @@ export function SlideShell({ number, kicker, title, children, className }: Slide
           <header className="mb-10 md:mb-14">
             {kicker && (
               <Reveal className="kicker mb-4 flex items-center gap-3">
-                {number && <span className="text-gradient font-semibold">{number}</span>}
+                <span className="text-gradient font-semibold">{number}</span>
                 <span className="h-px w-8 bg-border" />
                 {kicker}
               </Reveal>

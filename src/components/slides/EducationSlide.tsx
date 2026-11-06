@@ -6,7 +6,7 @@ import { education } from "@/data/portfolio";
 
 export function EducationSlide() {
   return (
-    <SlideShell number="02" kicker="Education" title="Where I'm learning.">
+    <SlideShell kicker="Education" title="Where I'm learning.">
       <RevealGroup className="relative grid gap-5 md:grid-cols-2">
         {education.map((e, i) => (
           <Reveal

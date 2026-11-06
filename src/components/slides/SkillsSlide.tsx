@@ -6,7 +6,7 @@ import { languages, skills } from "@/data/portfolio";
 
 export function SkillsSlide() {
   return (
-    <SlideShell number="06" kicker="Skills & Languages" title="The toolkit.">
+    <SlideShell kicker="Skills & Languages" title="The toolkit.">
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         <RevealGroup className="grid gap-5">
           <Reveal className="glass rounded-3xl p-7">

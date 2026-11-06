@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 export function AchievementsSlide() {
   return (
-    <SlideShell number="05" kicker="Certifications & Achievements" title="On the leaderboard.">
+    <SlideShell kicker="Certifications & Achievements" title="On the leaderboard.">
       <RevealGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {achievements.map((a, i) => (
           <Reveal

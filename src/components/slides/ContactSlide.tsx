@@ -17,7 +17,7 @@ export function ContactSlide() {
   };
 
   return (
-    <SlideShell number="07" kicker="Contact" title={<>Let's build <span className="text-gradient">something</span>.</>}>
+    <SlideShell kicker="Contact" title={<>Let's build <span className="text-gradient">something</span>.</>}>
       <Reveal>
         <a
           href={`mailto:${profile.email}`}

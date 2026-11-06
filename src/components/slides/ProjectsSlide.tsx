@@ -12,7 +12,7 @@ export function ProjectsSlide() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <SlideShell number="04" kicker="Projects" title="Things I've built.">
+    <SlideShell kicker="Projects" title="Things I've built.">
       <RevealGroup className="grid items-start gap-5 lg:grid-cols-3">
         {projects.map((p) => (
           <Reveal key={p.id}>

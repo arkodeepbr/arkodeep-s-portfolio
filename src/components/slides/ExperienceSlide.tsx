@@ -6,7 +6,7 @@ import { experience } from "@/data/portfolio";
 
 export function ExperienceSlide() {
   return (
-    <SlideShell number="03" kicker="Experience" title="Communities I build with.">
+    <SlideShell kicker="Experience" title="Communities I build with.">
       <RevealGroup className="grid gap-5 md:grid-cols-2">
         {experience.map((x) => (
           <Reveal key={x.org} className="glass rounded-3xl p-7 md:p-9">
