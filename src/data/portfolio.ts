@@ -16,6 +16,9 @@ export const profile = {
     linkedin: "https://linkedin.com/in/arkodeep-banerjee",
   },
   resumeUrl: "/resume.pdf",
+  /** Drop a photo at public/profile.jpg. Nothing is shown until it loads. */
+  profileImage: "/profile.jpg",
+  showProfilePhoto: true,
 };
 
 export const about =
