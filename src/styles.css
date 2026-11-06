@@ -204,8 +204,6 @@
 @utility glass {
   background-color: var(--glass);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: var(--shadow-card);
 }
 
@@ -296,18 +294,17 @@
 @utility orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
-  opacity: calc(var(--glow-strength) * 1.6);
+  opacity: calc(var(--glow-strength) * 1.8);
   will-change: transform;
 }
 
 @utility orb-indigo {
-  background: var(--brand-indigo);
+  background: radial-gradient(closest-side, var(--brand-indigo), transparent);
   animation: orb-drift-a 22s ease-in-out infinite;
 }
 
 @utility orb-cyan {
-  background: var(--brand-cyan);
+  background: radial-gradient(closest-side, var(--brand-cyan), transparent);
   animation: orb-drift-b 26s ease-in-out infinite;
 }
 
@@ -346,6 +343,80 @@
 .has-lightning-cursor,
 .has-lightning-cursor * {
   cursor: none !important;
+}
+
+/* ---------- Cursor: glowing orb + spinning gradient ring ---------- */
+
+@keyframes cur-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cur-ring {
+  position: absolute;
+  left: -1.25rem;
+  top: -1.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    var(--brand-indigo),
+    var(--brand-cyan) 38%,
+    transparent 64%,
+    var(--brand-indigo)
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1.5px)
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  opacity: 0;
+  animation: cur-spin 3.4s linear infinite;
+  transition:
+    scale 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+
+.cur-core {
+  position: absolute;
+  left: -0.3125rem;
+  top: -0.3125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #fff 0 30%, var(--brand-cyan) 62%, var(--brand-indigo) 100%);
+  box-shadow:
+    0 0 10px 2px color-mix(in oklab, var(--brand-cyan) 70%, transparent),
+    0 0 24px 6px color-mix(in oklab, var(--brand-indigo) 45%, transparent);
+  opacity: 0;
+  transition:
+    scale 0.25s ease,
+    opacity 0.2s ease;
+}
+
+.cursor-fx[data-visible="true"] .cur-ring,
+.cursor-fx[data-visible="true"] .cur-core {
+  opacity: 1;
+}
+
+.cursor-fx[data-hover="true"] .cur-ring {
+  scale: 1.7;
+  animation-duration: 1.6s;
+}
+
+.cursor-fx[data-hover="true"] .cur-core {
+  scale: 1.4;
+}
+
+.cursor-fx[data-down="true"] .cur-ring {
+  scale: 0.75;
+}
+
+.cursor-fx[data-down="true"] .cur-core {
+  scale: 0.7;
 }
 
 /* ---------- Heavy display type: scramble hero name, section titles, footer ---------- */
@@ -451,17 +522,41 @@
   }
 }
 
-/* Subtitle fades in right after the name has locked (about 2s) */
-.scr-sub {
+/* Subtitle under the name: same scramble, in body text. Each character reserves
+   its final width (hidden) so nothing shifts while it flickers. */
+.sct-word {
   display: inline-block;
-  animation: scr-fade 0.8s ease 2.1s both;
+  white-space: nowrap;
 }
 
-.scr-sub em {
+.sct-slot {
+  position: relative;
+  display: inline-block;
+}
+
+.sct-final {
+  visibility: hidden;
+}
+
+.sct-slot[data-locked] .sct-final {
+  visibility: visible;
+}
+
+.sct-live {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--brand-cyan);
+  opacity: 0.85;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.sct-em {
   font-style: italic;
   font-weight: 300;
   color: var(--color-foreground);
-  opacity: 0.85;
 }
 
 /* Soft deep-red glow behind the hero (stronger in dark mode) */
@@ -486,8 +581,8 @@
   .scr-title[data-state="done"] .scr-slot {
     animation: none;
   }
-  .scr-sub {
-    animation-delay: 0.2s;
+  .sct {
+    animation: scr-fade 0.6s ease both;
   }
 }
 
