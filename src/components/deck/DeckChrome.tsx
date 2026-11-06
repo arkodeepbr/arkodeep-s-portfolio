@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
-import { profile, slides } from "@/data/portfolio";
+import { profile, slideAt, slides } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -92,7 +92,7 @@ export function BottomBar({ index, onSelect }: ChromeProps) {
         <span className="text-foreground">{pad(index + 1)}</span>
         <span className="mx-2">/</span>
         {pad(slides.length)}
-        <span className="ml-3 hidden sm:inline">{slides[index].label}</span>
+        <span className="ml-3 hidden sm:inline">{slideAt(index).label}</span>
       </div>
       <div className="pointer-events-auto flex gap-2">
         <button

@@ -6,7 +6,7 @@ import { itemVariants, staggerVariants } from "./motion";
 export function Reveal({ children, ...props }: HTMLMotionProps<"div">) {
   const reduce = useReducedMotion();
   return (
-    <motion.div variants={reduce ? undefined : itemVariants} {...props}>
+    <motion.div {...(reduce ? {} : { variants: itemVariants })} {...props}>
       {children}
     </motion.div>
   );

@@ -178,3 +178,6 @@ export const slides = [
 ] as const;
 
 export type SlideId = (typeof slides)[number]["id"];
+
+/** Safe lookup: out-of-range indexes fall back to the first slide. */
+export const slideAt = (index: number) => slides[index] ?? slides[0];

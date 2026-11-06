@@ -9,7 +9,7 @@ import { ExperienceSlide } from "@/components/slides/ExperienceSlide";
 import { HeroSlide } from "@/components/slides/HeroSlide";
 import { ProjectsSlide } from "@/components/slides/ProjectsSlide";
 import { SkillsSlide } from "@/components/slides/SkillsSlide";
-import { slides, type SlideId } from "@/data/portfolio";
+import { slideAt, slides, type SlideId } from "@/data/portfolio";
 import { AnimatedBackground } from "./AnimatedBackground";
 import { BottomBar, DotNav, ProgressBar, TopBar } from "./DeckChrome";
 import { DeckContext } from "./DeckContext";
@@ -65,7 +65,7 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
       lockedUntil.current = now + (reduce ? 350 : 850);
       indexRef.current = next;
       setState([next, next > current ? 1 : -1]);
-      onSlideChange?.(slides[next].id);
+      onSlideChange?.(slideAt(next).id);
     },
     [onSlideChange, reduce],
   );
@@ -149,7 +149,8 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
     [index, go],
   );
 
-  const Current = SLIDE_COMPONENTS[slides[index].id];
+  const slide = slideAt(index);
+  const Current = SLIDE_COMPONENTS[slide.id];
 
   return (
     <MotionConfig reducedMotion="user">
@@ -160,8 +161,8 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
         <main className="relative h-dvh w-full overflow-hidden">
           <AnimatePresence initial custom={dir}>
             <motion.section
-              key={slides[index].id}
-              aria-label={slides[index].label}
+              key={slide.id}
+              aria-label={slide.label}
               className="absolute inset-0"
               custom={dir}
               variants={reduce ? reducedSlideVariants : slideVariants}
