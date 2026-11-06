@@ -7,8 +7,12 @@ import { Reveal } from "./Reveal";
 type SlideShellProps = {
   kicker?: string;
   title?: ReactNode;
+  /** Extra classes for the title heading (e.g. "heavy-title"). */
+  titleClassName?: string;
   children: ReactNode;
   className?: string;
+  /** Full-width content shown below the slide, reached by scrolling. */
+  footer?: ReactNode;
 };
 
 /**
@@ -16,7 +20,14 @@ type SlideShellProps = {
  * container (data-slide-scroll) so tall content stays reachable on small
  * screens; the deck only changes slide once this container hits its edge.
  */
-export function SlideShell({ kicker, title, children, className }: SlideShellProps) {
+export function SlideShell({
+  kicker,
+  title,
+  titleClassName,
+  children,
+  className,
+  footer,
+}: SlideShellProps) {
   const { index } = useDeck();
   const number = String(index + 1).padStart(2, "0");
   return (
@@ -38,13 +49,14 @@ export function SlideShell({ kicker, title, children, className }: SlideShellPro
             )}
             {title && (
               <Reveal>
-                <h2 className="slide-title">{title}</h2>
+                <h2 className={cn("slide-title", titleClassName)}>{title}</h2>
               </Reveal>
             )}
           </header>
         )}
         {children}
       </div>
+      {footer}
     </div>
   );
 }

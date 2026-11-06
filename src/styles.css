@@ -15,6 +15,7 @@
   --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-heavy: "Anton", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -115,6 +116,10 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
 
+  --metal-top: oklch(0.2 0.03 268);
+  --metal-bottom: oklch(0.55 0.03 262);
+  --hero-glow: 0.16;
+
   --gradient-accent: linear-gradient(110deg, var(--brand-indigo), var(--brand-cyan));
   --shadow-glow: 0 20px 60px -20px
     color-mix(in oklab, var(--brand-indigo) calc(var(--glow-strength) * 250%), transparent);
@@ -152,6 +157,10 @@
 
   --winner: oklch(0.83 0.15 85);
   --winner-foreground: oklch(0.22 0.05 70);
+
+  --metal-top: oklch(1 0 0);
+  --metal-bottom: oklch(0.64 0.02 255);
+  --hero-glow: 0.5;
 }
 
 @layer base {
@@ -339,66 +348,101 @@
   cursor: none !important;
 }
 
-/* ---------- Cinematic hero name ---------- */
+/* ---------- Heavy display type: scramble hero name, section titles, footer ---------- */
 
-.name-word {
+.scr-title {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.95;
+  font-size: var(--fs);
+}
+
+/* 72px on phones up to 220px on big screens; vh keeps it on one screen */
+.scr-wrap {
+  --fs: clamp(4.5rem, min(14vw, 20vh), 13.75rem);
+}
+
+/* Profile photo (only rendered once /profile.jpg loads): sits in front of the
+   bottom edge of the name. Small corner overlap on phones, to the right of the
+   name on wide screens. */
+.hero-photo {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  bottom: -2.25rem;
+  width: 4.5rem;
+}
+
+@media (min-width: 64rem) {
+  .hero-photo {
+    right: auto;
+    left: 100%;
+    margin-left: calc(var(--fs) * -0.3);
+    bottom: calc(var(--fs) * -1.05);
+    width: calc(var(--fs) * 1.75);
+  }
+}
+
+.scr-word {
   display: inline-block;
   white-space: nowrap;
-  perspective: 900px;
 }
 
-.name-letter {
+/* The slot is sized by the real (hidden) letter, so flicker never shifts layout. */
+.scr-slot {
+  position: relative;
   display: inline-block;
-  /* Extra paint room for descenders (j, p) without changing the line box */
+}
+
+.scr-glyph {
+  display: block;
+  /* Paint room so the gradient clip never cuts the glyph */
   padding-block: 0.12em;
   margin-block: -0.12em;
-  animation:
-    name-letter-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both,
-    name-shimmer 0.55s ease-in-out;
-  animation-delay:
-    calc(0.9s + var(--i) * 55ms),
-    calc(2.05s + var(--i) * 40ms);
-}
-
-.name-letter-gradient {
-  background-image: var(--gradient-accent);
-  background-size: var(--word-w, 100%) 100%;
-  background-position: calc(-1 * var(--x, 0px)) 0;
-  background-repeat: no-repeat;
+  background-image: linear-gradient(180deg, var(--metal-top) 25%, var(--metal-bottom) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-@keyframes name-letter-in {
-  0% {
-    opacity: 0;
-    filter: blur(14px) drop-shadow(0 0 0 transparent);
-    transform: translate3d(var(--dx), 0.3em, 0) scale(1.6) rotateX(65deg) rotateY(-20deg);
-  }
-  62% {
-    opacity: 1;
-    filter: blur(0) drop-shadow(0 0 0.22em var(--brand-cyan));
-    transform: translate3d(0, 0, 0) scale(0.98) rotateX(0) rotateY(0);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0) drop-shadow(0 0 0 transparent);
-    transform: none;
-  }
+.scr-final {
+  visibility: hidden;
 }
 
-@keyframes name-shimmer {
+.scr-slot[data-locked] .scr-final {
+  visibility: visible;
+}
+
+.scr-live {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* One soft light sweep, left to right, once the last letter has locked. */
+.scr-title[data-state="done"] .scr-slot {
+  animation: scr-sheen 0.7s ease-in-out both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+
+@keyframes scr-sheen {
   0%,
   100% {
     filter: brightness(1) drop-shadow(0 0 0 transparent);
   }
   50% {
-    filter: brightness(1.7) drop-shadow(0 0 0.16em var(--brand-cyan));
+    filter: brightness(1.6)
+      drop-shadow(0 0 0.1em color-mix(in oklab, var(--metal-top) 45%, transparent));
   }
 }
 
-@keyframes name-fade {
+@keyframes scr-fade {
   from {
     opacity: 0;
   }
@@ -407,16 +451,69 @@
   }
 }
 
+/* Subtitle fades in right after the name has locked (about 2s) */
+.scr-sub {
+  display: inline-block;
+  animation: scr-fade 0.8s ease 2.1s both;
+}
+
+.scr-sub em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--color-foreground);
+  opacity: 0.85;
+}
+
+/* Soft deep-red glow behind the hero (stronger in dark mode) */
+.hero-glow {
+  background:
+    radial-gradient(
+      55% 60% at 28% 42%,
+      oklch(0.36 0.15 20 / calc(var(--hero-glow) * 0.9)),
+      transparent 70%
+    ),
+    radial-gradient(
+      40% 45% at 88% 92%,
+      oklch(0.32 0.13 20 / calc(var(--hero-glow) * 0.6)),
+      transparent 70%
+    );
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .name-letter {
-    animation: name-fade 0.6s ease both;
+  .scr-title {
+    animation: scr-fade 0.6s ease both;
+  }
+  .scr-title[data-state="done"] .scr-slot {
+    animation: none;
+  }
+  .scr-sub {
     animation-delay: 0.2s;
   }
 }
 
-/* Slightly smaller hero name on wide screens when the photo shares the row */
-@media (min-width: 64rem) {
-  .hero-split .hero-title {
-    font-size: clamp(3.25rem, 7.5vw, 7.5rem);
-  }
+/* Section titles in the same heavy face (projects: "WHAT I WORK ON") */
+.slide-title.heavy-title {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 0.95;
+  font-size: clamp(3rem, 9vw, 7rem);
+  text-align: right;
+  padding-block: 0.08em;
+  margin-block: -0.08em;
+  background-image: linear-gradient(180deg, var(--metal-top) 25%, var(--metal-bottom) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Giant name on the contact footer: sized so the word spans the full width */
+.giant-name {
+  font-family: var(--font-heavy);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 0.86;
+  white-space: nowrap;
+  font-size: 26vw;
 }

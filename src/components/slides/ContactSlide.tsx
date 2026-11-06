@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { Copy, Download, Github, Linkedin, Mail } from "lucide-react";
 import { toast } from "sonner";
 
@@ -5,6 +6,24 @@ import { Reveal } from "@/components/deck/Reveal";
 import { SlideShell } from "@/components/deck/SlideShell";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/portfolio";
+
+/** Giant first name on a maroon block; rises in slowly when scrolled into view. */
+function GiantFooter() {
+  const reduce = useReducedMotion();
+  return (
+    <footer aria-hidden className="overflow-hidden bg-[#4a1f2a]">
+      <motion.div
+        className="giant-name px-[2vw] pb-20 pt-[3vw] sm:pb-[1.5vw] text-center text-[#f3d9d6]"
+        initial={reduce ? false : { opacity: 0, y: "35%" }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+      >
+        {profile.firstName}
+      </motion.div>
+    </footer>
+  );
+}
 
 export function ContactSlide() {
   const copyEmail = async () => {
@@ -17,7 +36,16 @@ export function ContactSlide() {
   };
 
   return (
-    <SlideShell kicker="Contact" title={<>Let's build <span className="text-gradient">something</span>.</>}>
+    <SlideShell
+      kicker="Contact"
+      title={
+        <>
+          Let's build <span className="text-gradient">something</span>.
+        </>
+      }
+      className="min-h-[calc(100%-10vw)]"
+      footer={<GiantFooter />}
+    >
       <Reveal>
         <a
           href={`mailto:${profile.email}`}

@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Github, Plus, Trophy } from "lucide-react";
+import { ArrowRight, Github, Trophy } from "lucide-react";
 import { useState } from "react";
 
 import { Reveal, RevealGroup } from "@/components/deck/Reveal";
@@ -12,84 +12,82 @@ export function ProjectsSlide() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <SlideShell kicker="Projects" title="Things I've built.">
-      <RevealGroup className="grid items-start gap-5 lg:grid-cols-3">
-        {projects.map((p) => (
+    <SlideShell
+      kicker="Projects"
+      title={
+        <>
+          What I
+          <br />
+          work on
+        </>
+      }
+      titleClassName="heavy-title"
+    >
+      <RevealGroup className="border-t border-glass-border">
+        {projects.map((p, i) => (
           <Reveal key={p.id}>
-            <ProjectCard
+            <ProjectRow
               project={p}
+              index={i}
               open={openId === p.id}
               onToggle={() => setOpenId((cur) => (cur === p.id ? null : p.id))}
             />
           </Reveal>
         ))}
       </RevealGroup>
-      <Reveal className="kicker mt-8">Tap a card to expand</Reveal>
+      <Reveal className="kicker mt-8">Tap a row to expand</Reveal>
     </SlideShell>
   );
 }
 
-function ProjectCard({ project: p, open, onToggle }: { project: Project; open: boolean; onToggle: () => void }) {
+function ProjectRow({
+  project: p,
+  index,
+  open,
+  onToggle,
+}: {
+  project: Project;
+  index: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
   const panelId = `project-${p.id}`;
   return (
-    <motion.article
-      layout
-      transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-      className={cn(
-        "glass relative overflow-hidden rounded-3xl",
-        p.featured && "ring-gradient shadow-glow",
-      )}
-    >
-      {p.featured && (
-        <div className="bg-gradient-accent pointer-events-none absolute -right-20 -top-20 size-48 rounded-full opacity-20 blur-3xl" />
-      )}
-
+    <article className="border-b border-glass-border">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         aria-controls={panelId}
-        className="relative block w-full p-6 text-left md:p-7"
-      >
-        <motion.div layout="position" className="flex items-center justify-between gap-3">
-          <span className="kicker">{p.date}</span>
-          {p.featured ? (
-            <span className="flex items-center gap-1.5 rounded-full bg-winner px-3 py-1 text-xs font-semibold text-winner-foreground">
-              <Trophy className="size-3.5" /> Winner
-            </span>
-          ) : (
-            <span className="text-xs text-muted-foreground">{p.event}</span>
-          )}
-        </motion.div>
-
-        <motion.h3 layout="position" className="mt-6 font-display text-2xl font-semibold leading-tight tracking-tight">
-          {p.title}
-        </motion.h3>
-        {p.featured && (
-          <motion.p layout="position" className="mt-1 text-sm text-cyan">
-            {p.event}
-          </motion.p>
+        className={cn(
+          "group flex w-full items-center gap-4 px-2 py-5 text-left transition-colors duration-300 sm:gap-8 sm:px-4 md:py-6",
+          "hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none",
+          open && "bg-accent/30",
         )}
-        <motion.p layout="position" className="mt-3 text-muted-foreground">
-          {p.summary}
-        </motion.p>
-
-        <motion.div layout="position" className="mt-5 flex items-end justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
-            {p.tags.map((t) => (
-              <span key={t} className="rounded-full bg-secondary px-2.5 py-1 font-mono text-[11px]">
-                {t}
-              </span>
-            ))}
-          </div>
-          <motion.span
-            animate={{ rotate: open ? 45 : 0 }}
-            className="grid size-9 shrink-0 place-items-center rounded-full border border-glass-border"
-            aria-hidden
-          >
-            <Plus className="size-4" />
-          </motion.span>
-        </motion.div>
+      >
+        <span className="font-mono text-sm text-muted-foreground transition-colors group-hover:text-cyan">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-bold uppercase leading-snug tracking-wide sm:text-xl md:text-2xl">
+            {p.title}
+          </span>
+          <span className="mt-1 block text-xs text-muted-foreground sm:text-sm">
+            {p.event} · {p.date}
+          </span>
+        </span>
+        {p.featured && (
+          <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-winner px-3 py-1 text-xs font-semibold text-winner-foreground sm:flex">
+            <Trophy className="size-3.5" /> Winner
+          </span>
+        )}
+        <ArrowRight
+          aria-hidden
+          className={cn(
+            "size-6 shrink-0 text-muted-foreground transition-all duration-300 group-hover:translate-x-2 group-hover:text-cyan",
+            open && "translate-x-1 -rotate-45 text-cyan",
+          )}
+        />
       </button>
 
       <AnimatePresence initial={false}>
@@ -101,16 +99,17 @@ function ProjectCard({ project: p, open, onToggle }: { project: Project; open: b
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-            className="relative overflow-hidden"
+            className="overflow-hidden"
           >
-            <div className="border-t border-glass-border px-6 pb-6 pt-5 md:px-7 md:pb-7">
+            <div className="px-2 pb-7 pt-1 sm:pl-[4.5rem] sm:pr-4">
+              <p className="text-muted-foreground">{p.summary}</p>
               {p.award && (
-                <p className="mb-4 flex gap-2 text-sm font-medium">
+                <p className="mt-4 flex gap-2 text-sm font-medium">
                   <Trophy className="mt-0.5 size-4 shrink-0 text-winner" />
                   {p.award}
                 </p>
               )}
-              <ul className="space-y-3 text-sm leading-relaxed text-foreground/85">
+              <ul className="mt-4 space-y-3 text-sm leading-relaxed text-foreground/85">
                 {p.points.map((pt) => (
                   <li key={pt} className="flex gap-3">
                     <span className="bg-gradient-accent mt-2 size-1.5 shrink-0 rounded-full" />
@@ -118,6 +117,16 @@ function ProjectCard({ project: p, open, onToggle }: { project: Project; open: b
                   </li>
                 ))}
               </ul>
+              <div className="mt-5 flex flex-wrap items-center gap-2">
+                {p.tags.map((t) => (
+                  <span
+                    key={t}
+                    className="rounded-full bg-secondary px-2.5 py-1 font-mono text-[11px]"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
               {p.repo && (
                 <Button variant="hero" className="mt-6" asChild>
                   <a href={p.repo} target="_blank" rel="noreferrer">
@@ -129,6 +138,6 @@ function ProjectCard({ project: p, open, onToggle }: { project: Project; open: b
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.article>
+    </article>
   );
 }
