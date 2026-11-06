@@ -87,7 +87,7 @@ export function DotNav({ index, onSelect }: ChromeProps) {
 export function BottomBar({ index, onSelect }: ChromeProps) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between px-5 pb-5 sm:px-8 sm:pb-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-center justify-between bg-linear-to-t from-background via-background/80 to-transparent px-5 pb-5 pt-10 sm:bg-none sm:px-8 sm:pb-6 sm:pt-0">
       <div className="kicker pointer-events-auto">
         <span className="text-foreground">{pad(index + 1)}</span>
         <span className="mx-2">/</span>
