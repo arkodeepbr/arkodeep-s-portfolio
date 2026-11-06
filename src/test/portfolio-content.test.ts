@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { projects, slides } from "@/data/portfolio";
+import { profile, projects, slides } from "@/data/portfolio";
 
 describe("portfolio content", () => {
   it("shows slides in the requested order", () => {
@@ -24,5 +24,10 @@ describe("portfolio content", () => {
     const paytm = projects.find((p) => p.id === "paytm");
     expect(paytm?.date).toBe("Oct 2026");
     expect(paytm?.repo).toBe("https://github.com/arkodeepbr/ai-business-partner-for-merchants");
+  });
+
+  it("points the profile photo at /profile.jpg and has it switched on", () => {
+    expect(profile.profileImage).toBe("/profile.jpg");
+    expect(profile.showProfilePhoto).toBe(true);
   });
 });

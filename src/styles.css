@@ -308,3 +308,33 @@
     animation: none;
   }
 }
+
+/* ---------- Profile photo (only rendered once the image loads) ---------- */
+
+@keyframes photo-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@utility photo-float {
+  animation: photo-float 7s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-float {
+    animation: none;
+  }
+}
+
+/* Slightly smaller hero name on wide screens when the photo shares the row */
+@media (min-width: 64rem) {
+  .hero-split .hero-title {
+    font-size: clamp(3.25rem, 7.5vw, 7.5rem);
+  }
+}
