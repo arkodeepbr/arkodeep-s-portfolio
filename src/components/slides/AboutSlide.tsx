@@ -5,7 +5,7 @@ import { about, aboutHighlights, achievements, projects } from "@/data/portfolio
 export function AboutSlide() {
   const stats = [
     { value: "1st", label: "Prize at Hack4Soc 3.0 (IEEE)" },
-    { value: String(projects.length), label: "Projects shipped" },
+    { value: String(projects.length), label: "Projects built" },
     { value: String(achievements.length), label: "Hackathon & coding credentials" },
   ];
 
