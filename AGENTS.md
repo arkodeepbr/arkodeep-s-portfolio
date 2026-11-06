@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- All portfolio copy lives in `src/data/portfolio.ts`; slides only render it — keeps text editable from GitHub without touching components.
+- One component per slide in `src/components/slides/`, wrapped in `SlideShell`; the slide engine (navigation, transitions, chrome) lives in `src/components/deck/` — keeps slides independent of navigation logic.
+- Each slide's `SlideShell` is its own scroll container (`data-slide-scroll`); wheel/swipe only change slide once it hits its edge — keeps tall content reachable on mobile.
+- Frontend only: no backend, secrets or env vars — repo is meant to be public and deployable on Vercel.
