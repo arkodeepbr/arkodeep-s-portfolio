@@ -1,0 +1,177 @@
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+
+import { AboutSlide } from "@/components/slides/AboutSlide";
+import { AchievementsSlide } from "@/components/slides/AchievementsSlide";
+import { ContactSlide } from "@/components/slides/ContactSlide";
+import { EducationSlide } from "@/components/slides/EducationSlide";
+import { ExperienceSlide } from "@/components/slides/ExperienceSlide";
+import { HeroSlide } from "@/components/slides/HeroSlide";
+import { ProjectsSlide } from "@/components/slides/ProjectsSlide";
+import { SkillsSlide } from "@/components/slides/SkillsSlide";
+import { slides, type SlideId } from "@/data/portfolio";
+import { AnimatedBackground } from "./AnimatedBackground";
+import { BottomBar, DotNav, ProgressBar, TopBar } from "./DeckChrome";
+import { DeckContext } from "./DeckContext";
+import { reducedSlideVariants, slideVariants } from "./motion";
+
+/** Order must match `slides` in src/data/portfolio.ts. */
+const SLIDE_COMPONENTS: Record<SlideId, ComponentType> = {
+  home: HeroSlide,
+  about: AboutSlide,
+  education: EducationSlide,
+  experience: ExperienceSlide,
+  projects: ProjectsSlide,
+  achievements: AchievementsSlide,
+  skills: SkillsSlide,
+  contact: ContactSlide,
+};
+
+const LAST = slides.length - 1;
+
+function scrollerOf(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element ? target.closest<HTMLElement>("[data-slide-scroll]") : null;
+}
+
+/** Can this slide's own content still scroll in direction `dir` (+1 down, -1 up)? */
+function canScroll(el: HTMLElement | null, dir: number) {
+  if (!el) return false;
+  return dir > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 2;
+}
+
+function isTypingTarget(t: EventTarget | null) {
+  return t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+}
+
+type SlideDeckProps = {
+  initialId?: string;
+  onSlideChange?: (id: SlideId) => void;
+};
+
+export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
+  const reduce = useReducedMotion();
+  const initialIndex = Math.max(0, slides.findIndex((s) => s.id === initialId));
+  const [[index, dir], setState] = useState<[number, number]>([initialIndex, 0]);
+  const indexRef = useRef(index);
+  const lockedUntil = useRef(0);
+  const touch = useRef<{ x: number; y: number; up: boolean; down: boolean } | null>(null);
+
+  const go = useCallback(
+    (target: number) => {
+      const current = indexRef.current;
+      const next = Math.min(LAST, Math.max(0, target));
+      const now = Date.now();
+      if (next === current || now < lockedUntil.current) return;
+      lockedUntil.current = now + (reduce ? 350 : 850);
+      indexRef.current = next;
+      setState([next, next > current ? 1 : -1]);
+      onSlideChange?.(slides[next].id);
+    },
+    [onSlideChange, reduce],
+  );
+
+  // Keyboard
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || isTypingTarget(e.target)) return;
+      const onControl = e.target instanceof HTMLElement && e.target.closest("button, a");
+      switch (e.key) {
+        case "ArrowDown":
+        case "ArrowRight":
+        case "PageDown":
+          e.preventDefault();
+          go(indexRef.current + 1);
+          break;
+        case " ":
+          if (onControl) return;
+          e.preventDefault();
+          go(indexRef.current + (e.shiftKey ? -1 : 1));
+          break;
+        case "ArrowUp":
+        case "ArrowLeft":
+        case "PageUp":
+          e.preventDefault();
+          go(indexRef.current - 1);
+          break;
+        case "Home":
+          go(0);
+          break;
+        case "End":
+          go(LAST);
+          break;
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go]);
+
+  // Wheel / trackpad
+  const onWheel = (e: React.WheelEvent) => {
+    if (Math.abs(e.deltaY) < 14 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const d = Math.sign(e.deltaY);
+    if (canScroll(scrollerOf(e.target), d)) return;
+    go(indexRef.current + d);
+  };
+
+  // Touch swipe
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    const sc = scrollerOf(e.target);
+    touch.current = { x: t.clientX, y: t.clientY, up: canScroll(sc, -1), down: canScroll(sc, 1) };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+      go(indexRef.current + (dx < 0 ? 1 : -1));
+    } else if (Math.abs(dy) > 60) {
+      const d = dy < 0 ? 1 : -1;
+      if ((d > 0 && start.down) || (d < 0 && start.up)) return;
+      go(indexRef.current + d);
+    }
+  };
+
+  const ctx = useMemo(
+    () => ({ index, goTo: (id: SlideId) => go(slides.findIndex((s) => s.id === id)) }),
+    [index, go],
+  );
+
+  const Current = SLIDE_COMPONENTS[slides[index].id];
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <DeckContext.Provider value={ctx}>
+        <AnimatedBackground />
+        <ProgressBar index={index} />
+        <TopBar onSelect={go} />
+        <main
+          className="relative h-dvh w-full overflow-hidden"
+          onWheel={onWheel}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          <AnimatePresence initial custom={dir}>
+            <motion.section
+              key={slides[index].id}
+              aria-label={slides[index].label}
+              className="absolute inset-0"
+              custom={dir}
+              variants={reduce ? reducedSlideVariants : slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+            >
+              <Current />
+            </motion.section>
+          </AnimatePresence>
+        </main>
+        <DotNav index={index} onSelect={go} />
+        <BottomBar index={index} onSelect={go} />
+      </DeckContext.Provider>
+    </MotionConfig>
+  );
+}
