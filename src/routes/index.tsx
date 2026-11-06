@@ -10,7 +10,7 @@ const DESCRIPTION =
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { slide?: string } =>
-    typeof search.slide === "string" ? { slide: search.slide } : {},
+    typeof search["slide"] === "string" ? { slide: search["slide"] } : {},
   head: () => ({
     meta: [
       { title: TITLE },

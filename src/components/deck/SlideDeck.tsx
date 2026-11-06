@@ -44,7 +44,7 @@ function isTypingTarget(t: EventTarget | null) {
 }
 
 type SlideDeckProps = {
-  initialId?: string;
+  initialId?: string | undefined;
   onSlideChange?: (id: SlideId) => void;
 };
 
@@ -105,35 +105,44 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go]);
 
-  // Wheel / trackpad
-  const onWheel = (e: React.WheelEvent) => {
-    if (Math.abs(e.deltaY) < 14 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    const d = Math.sign(e.deltaY);
-    if (canScroll(scrollerOf(e.target), d)) return;
-    go(indexRef.current + d);
-  };
-
-  // Touch swipe
-  const onTouchStart = (e: React.TouchEvent) => {
-    const t = e.touches[0];
-    const sc = scrollerOf(e.target);
-    touch.current = { x: t.clientX, y: t.clientY, up: canScroll(sc, -1), down: canScroll(sc, 1) };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const start = touch.current;
-    touch.current = null;
-    if (!start) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
-      go(indexRef.current + (dx < 0 ? 1 : -1));
-    } else if (Math.abs(dy) > 60) {
-      const d = dy < 0 ? 1 : -1;
-      if ((d > 0 && start.down) || (d < 0 && start.up)) return;
+  // Wheel / trackpad + touch swipe (window-level so chrome overlays count too)
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 14 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const d = Math.sign(e.deltaY);
+      if (canScroll(scrollerOf(e.target), d)) return;
       go(indexRef.current + d);
-    }
-  };
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      const sc = scrollerOf(e.target);
+      touch.current = { x: t.clientX, y: t.clientY, up: canScroll(sc, -1), down: canScroll(sc, 1) };
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const start = touch.current;
+      touch.current = null;
+      const t = e.changedTouches[0];
+      if (!start || !t) return;
+      const dx = t.clientX - start.x;
+      const dy = t.clientY - start.y;
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+        go(indexRef.current + (dx < 0 ? 1 : -1));
+      } else if (Math.abs(dy) > 60) {
+        const d = dy < 0 ? 1 : -1;
+        if ((d > 0 && start.down) || (d < 0 && start.up)) return;
+        go(indexRef.current + d);
+      }
+    };
+    window.addEventListener("wheel", onWheel, { passive: true });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
+  }, [go]);
 
   const ctx = useMemo(
     () => ({ index, goTo: (id: SlideId) => go(slides.findIndex((s) => s.id === id)) }),
@@ -148,12 +157,7 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
         <AnimatedBackground />
         <ProgressBar index={index} />
         <TopBar onSelect={go} />
-        <main
-          className="relative h-dvh w-full overflow-hidden"
-          onWheel={onWheel}
-          onTouchStart={onTouchStart}
-          onTouchEnd={onTouchEnd}
-        >
+        <main className="relative h-dvh w-full overflow-hidden">
           <AnimatePresence initial custom={dir}>
             <motion.section
               key={slides[index].id}
