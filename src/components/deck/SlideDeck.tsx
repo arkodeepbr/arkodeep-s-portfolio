@@ -13,6 +13,7 @@ import { slideAt, slides, type SlideId } from "@/data/portfolio";
 import { AnimatedBackground } from "./AnimatedBackground";
 import { BottomBar, DotNav, ProgressBar, TopBar } from "./DeckChrome";
 import { DeckContext } from "./DeckContext";
+import { LightningCursor } from "./LightningCursor";
 import { reducedSlideVariants, slideVariants } from "./motion";
 
 /** Order must match `slides` in src/data/portfolio.ts. */
@@ -176,6 +177,7 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
         </main>
         <DotNav index={index} onSelect={go} />
         <BottomBar index={index} onSelect={go} />
+        <LightningCursor />
       </DeckContext.Provider>
     </MotionConfig>
   );

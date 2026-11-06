@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 
-/** Elements that make the cursor expand and the bolts intensify. */
+/** Elements that make the cursor expand and the sparks intensify. */
 const HOVER_TARGETS = "a, button, [role='button'], summary, label, .glass";
-const MAX_BOLTS = 36;
+const TRAIL_MS = 420;
+const MAX_TRAIL = 42;
+const MAX_SPARKS = 14;
 
-type Bolt = { pts: number[]; life: number; max: number; width: number };
+type Pt = { x: number; y: number; t: number };
+type Spark = { pts: number[]; born: number; life: number; width: number };
+type Wave = { x: number; y: number; born: number; life: number };
 
 /**
- * Custom glowing cursor with a trailing ring and short electric bolts drawn on
- * a canvas. Only enabled for fine pointers without prefers-reduced-motion;
- * everything is pointer-events: none so it never blocks clicks or scrolling.
+ * Custom cursor: a glowing orb, a slowly spinning gradient ring that trails
+ * behind it, a smooth comet tail and the odd electric spark. The tail, sparks
+ * and click shockwave are drawn on one canvas that only animates while
+ * something is visible. Only enabled for fine pointers without
+ * prefers-reduced-motion; everything is pointer-events: none so it never blocks
+ * clicks or scrolling.
  */
 export function LightningCursor() {
   const [enabled, setEnabled] = useState(false);
@@ -30,13 +37,14 @@ export function LightningCursor() {
   return enabled ? <CursorLayer /> : null;
 }
 
+/** A short jagged line from (x1, y1) to (x2, y2), as a flat [x, y, x, y, ...] list. */
 function jagged(x1: number, y1: number, x2: number, y2: number, spread: number) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
   const nx = -dy / len;
   const ny = dx / len;
-  const segs = Math.min(7, Math.max(3, Math.round(len / 7)));
+  const segs = Math.min(6, Math.max(3, Math.round(len / 6)));
   const pts = [x1, y1];
   for (let i = 1; i < segs; i++) {
     const t = i / segs;
@@ -78,7 +86,7 @@ function CursorLayer() {
 
     let dpr = 1;
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       cv.width = Math.round(window.innerWidth * dpr);
       cv.height = Math.round(window.innerHeight * dpr);
     };
@@ -86,56 +94,100 @@ function CursorLayer() {
 
     const pos = { x: -100, y: -100 };
     const ringPos = { x: -100, y: -100 };
-    const lastSpawn = { x: -100, y: -100 };
     let seen = false;
     let hovering = false;
-    const bolts: Bolt[] = [];
+    const trail: Pt[] = [];
+    const sparks: Spark[] = [];
+    const waves: Wave[] = [];
+    let lastSparkAt = 0;
     let raf = 0;
     let lastT = 0;
 
-    const addBolt = (b: Bolt) => {
-      bolts.push(b);
-      if (bolts.length > MAX_BOLTS) bolts.splice(0, bolts.length - MAX_BOLTS);
+    const addSpark = (s: Spark) => {
+      sparks.push(s);
+      if (sparks.length > MAX_SPARKS) sparks.splice(0, sparks.length - MAX_SPARKS);
     };
 
     const frame = (t: number) => {
       const dt = Math.min(0.05, lastT ? (t - lastT) / 1000 : 0.016);
       lastT = t;
 
-      const k = 1 - Math.exp(-dt * 16);
+      const k = 1 - Math.exp(-dt * 14);
       ringPos.x += (pos.x - ringPos.x) * k;
       ringPos.y += (pos.y - ringPos.y) * k;
       dotEl.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
       ringEl.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0)`;
 
+      while (trail.length && t - trail[0]!.t > TRAIL_MS) trail.shift();
+
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      for (let i = bolts.length - 1; i >= 0; i--) {
-        const b = bolts[i]!;
-        b.life -= dt;
-        if (b.life <= 0) {
-          bolts.splice(i, 1);
+
+      // Comet tail: tapered, fading with age.
+      const base = hovering ? 5.5 : 4.2;
+      for (let i = 1; i < trail.length; i++) {
+        const a = trail[i - 1]!;
+        const b = trail[i]!;
+        const life = 1 - (t - b.t) / TRAIL_MS;
+        if (life <= 0) continue;
+        const w = base * life;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.globalAlpha = life * 0.22;
+        ctx.strokeStyle = colors.glow;
+        ctx.lineWidth = w * 3.4;
+        ctx.stroke();
+        ctx.globalAlpha = life * 0.85;
+        ctx.strokeStyle = colors.core;
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+
+      // Sparks.
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i]!;
+        const age = (t - s.born) / s.life;
+        if (age >= 1) {
+          sparks.splice(i, 1);
           continue;
         }
-        const a = b.life / b.max;
+        const a = 1 - age;
         ctx.beginPath();
-        ctx.moveTo(b.pts[0]!, b.pts[1]!);
-        for (let p = 2; p < b.pts.length; p += 2) ctx.lineTo(b.pts[p]!, b.pts[p + 1]!);
-        ctx.globalAlpha = a * 0.35;
+        ctx.moveTo(s.pts[0]!, s.pts[1]!);
+        for (let p = 2; p < s.pts.length; p += 2) ctx.lineTo(s.pts[p]!, s.pts[p + 1]!);
+        ctx.globalAlpha = a * 0.3;
         ctx.strokeStyle = colors.glow;
-        ctx.lineWidth = b.width * 4;
+        ctx.lineWidth = s.width * 3.5;
         ctx.stroke();
         ctx.globalAlpha = a;
         ctx.strokeStyle = colors.core;
-        ctx.lineWidth = b.width;
+        ctx.lineWidth = s.width;
+        ctx.stroke();
+      }
+
+      // Click shockwaves.
+      for (let i = waves.length - 1; i >= 0; i--) {
+        const w = waves[i]!;
+        const age = (t - w.born) / w.life;
+        if (age >= 1) {
+          waves.splice(i, 1);
+          continue;
+        }
+        const eased = 1 - (1 - age) ** 3;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, 6 + eased * 42, 0, Math.PI * 2);
+        ctx.globalAlpha = (1 - age) * 0.7;
+        ctx.strokeStyle = colors.core;
+        ctx.lineWidth = 1.5 * (1 - age) + 0.5;
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
 
       const settled = Math.abs(pos.x - ringPos.x) < 0.2 && Math.abs(pos.y - ringPos.y) < 0.2;
-      if (bolts.length || !settled) {
+      if (trail.length || sparks.length || waves.length || !settled) {
         raf = requestAnimationFrame(frame);
       } else {
         raf = 0;
@@ -148,32 +200,31 @@ function CursorLayer() {
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
+      const now = performance.now();
       pos.x = e.clientX;
       pos.y = e.clientY;
       if (!seen) {
         seen = true;
-        ringPos.x = lastSpawn.x = pos.x;
-        ringPos.y = lastSpawn.y = pos.y;
+        ringPos.x = pos.x;
+        ringPos.y = pos.y;
         rootEl.dataset["visible"] = "true";
       }
-      const dist = Math.hypot(pos.x - lastSpawn.x, pos.y - lastSpawn.y);
-      if (dist > (hovering ? 10 : 16)) {
-        if (Math.random() < (hovering ? 1 : 0.75)) {
-          const spread = Math.min(hovering ? 11 : 7, dist * 0.35);
-          addBolt({ pts: jagged(lastSpawn.x, lastSpawn.y, pos.x, pos.y, spread), life: 0.22, max: 0.22, width: hovering ? 1.6 : 1.1 });
-          if (hovering && Math.random() < 0.5) {
-            const ang = Math.random() * Math.PI * 2;
-            const len = 8 + Math.random() * 14;
-            addBolt({
-              pts: jagged(pos.x, pos.y, pos.x + Math.cos(ang) * len, pos.y + Math.sin(ang) * len, 4),
-              life: 0.16,
-              max: 0.16,
-              width: 1,
-            });
-          }
+      const last = trail[trail.length - 1];
+      if (!last || Math.hypot(pos.x - last.x, pos.y - last.y) > 2) {
+        trail.push({ x: pos.x, y: pos.y, t: now });
+        if (trail.length > MAX_TRAIL) trail.shift();
+        // An occasional spark flicks off the tail while the cursor is moving.
+        if (last && now - lastSparkAt > (hovering ? 60 : 110) && Math.random() < 0.7) {
+          lastSparkAt = now;
+          const ang = Math.random() * Math.PI * 2;
+          const len = (hovering ? 16 : 10) + Math.random() * 12;
+          addSpark({
+            pts: jagged(pos.x, pos.y, pos.x + Math.cos(ang) * len, pos.y + Math.sin(ang) * len, 4),
+            born: now,
+            life: 200,
+            width: 1,
+          });
         }
-        lastSpawn.x = pos.x;
-        lastSpawn.y = pos.y;
       }
       kick();
     };
@@ -189,15 +240,23 @@ function CursorLayer() {
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === "touch") return;
       rootEl.dataset["down"] = "true";
-      const count = hovering ? 12 : 9;
+      const now = performance.now();
+      waves.push({ x: e.clientX, y: e.clientY, born: now, life: 480 });
+      const count = 8;
       for (let i = 0; i < count; i++) {
-        const ang = (i / count) * Math.PI * 2 + Math.random() * 0.5;
-        const len = 16 + Math.random() * (hovering ? 26 : 18);
-        addBolt({
-          pts: jagged(e.clientX, e.clientY, e.clientX + Math.cos(ang) * len, e.clientY + Math.sin(ang) * len, 5),
-          life: 0.32,
-          max: 0.32,
-          width: 1.3,
+        const ang = (i / count) * Math.PI * 2 + Math.random() * 0.6;
+        const len = 14 + Math.random() * 20;
+        addSpark({
+          pts: jagged(
+            e.clientX,
+            e.clientY,
+            e.clientX + Math.cos(ang) * len,
+            e.clientY + Math.sin(ang) * len,
+            4,
+          ),
+          born: now,
+          life: 320,
+          width: 1.2,
         });
       }
       kick();
@@ -237,14 +296,14 @@ function CursorLayer() {
       data-visible="false"
       data-hover="false"
       data-down="false"
-      className="group pointer-events-none fixed inset-0 z-[100]"
+      className="cursor-fx pointer-events-none fixed inset-0 z-[100]"
     >
       <canvas ref={canvas} className="absolute inset-0 size-full" />
       <div ref={ring} className="absolute left-0 top-0 will-change-transform">
-        <div className="size-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-cyan/50 opacity-0 shadow-glow transition-[scale,opacity,border-color] duration-300 ease-out group-data-[visible=true]:opacity-100 group-data-[hover=true]:scale-[1.75] group-data-[hover=true]:border-cyan/80 group-data-[down=true]:scale-90" />
+        <div className="cur-ring" />
       </div>
       <div ref={dot} className="absolute left-0 top-0 will-change-transform">
-        <div className="bg-gradient-accent size-2 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-0 shadow-[0_0_12px_2px_var(--brand-cyan)] transition-[scale,opacity] duration-200 group-data-[visible=true]:opacity-100 group-data-[hover=true]:scale-150 group-data-[down=true]:scale-75" />
+        <div className="cur-core" />
       </div>
     </div>
   );

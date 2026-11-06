@@ -4,22 +4,17 @@ import { useDeck } from "@/components/deck/DeckContext";
 import { ProfilePhoto } from "@/components/deck/ProfilePhoto";
 import { Reveal } from "@/components/deck/Reveal";
 import { ScrambleName } from "@/components/deck/ScrambleName";
+import { ScrambleText, type ScrambleTextPart } from "@/components/deck/ScrambleText";
 import { SlideShell } from "@/components/deck/SlideShell";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/data/portfolio";
 import { useProfilePhoto } from "@/hooks/use-profile-photo";
 
-/** Role line with "Data Science" set in a lighter italic. */
-function Role({ text }: { text: string }) {
+/** Role line split so "Data Science" can be set in a lighter italic. */
+function roleParts(text: string): ScrambleTextPart[] {
   const [before, after] = text.split("Data Science");
-  if (after === undefined) return <>{text}</>;
-  return (
-    <>
-      {before}
-      <em>Data Science</em>
-      {after}
-    </>
-  );
+  if (after === undefined) return [{ text }];
+  return [{ text: before ?? "" }, { text: "Data Science", className: "sct-em" }, { text: after }];
 }
 
 export function HeroSlide() {
@@ -47,9 +42,7 @@ export function HeroSlide() {
         </Reveal>
 
         <Reveal className="mt-8 max-w-xl text-lg text-muted-foreground md:text-2xl">
-          <span className="scr-sub">
-            <Role text={profile.role} />
-          </span>
+          <ScrambleText parts={roleParts(profile.role)} />
         </Reveal>
 
         <Reveal className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

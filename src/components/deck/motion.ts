@@ -27,8 +27,8 @@ export const staggerVariants: Variants = {
 
 /** Individual staggered item. */
 export const itemVariants: Variants = {
-  enter: { opacity: 0, y: 24, filter: "blur(6px)" },
-  center: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.6, ease } },
+  enter: { opacity: 0, y: 24 },
+  center: { opacity: 1, y: 0, transition: { duration: 0.6, ease } },
 };
 
 /** Reduced-motion fallbacks: opacity only. */
