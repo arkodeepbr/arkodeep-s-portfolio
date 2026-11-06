@@ -29,7 +29,7 @@ export function ProfilePhoto({ src, alt, shape = "rounded", className }: Profile
     >
       <div className={cn("size-full", !reduce && "photo-float")}>
         <motion.div
-          whileHover={reduce ? undefined : { rotateX: 5, rotateY: -7, scale: 1.03 }}
+          {...(reduce ? {} : { whileHover: { rotateX: 5, rotateY: -7, scale: 1.03 } })}
           transition={{ type: "spring", stiffness: 200, damping: 18 }}
           className={cn("relative size-full", outer)}
         >
