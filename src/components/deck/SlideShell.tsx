@@ -1,0 +1,48 @@
+import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+import { Reveal } from "./Reveal";
+
+type SlideShellProps = {
+  number?: string;
+  kicker?: string;
+  title?: ReactNode;
+  children: ReactNode;
+  className?: string;
+};
+
+/**
+ * Common layout for a slide. The outer element is the slide's own scroll
+ * container (data-slide-scroll) so tall content stays reachable on small
+ * screens; the deck only changes slide once this container hits its edge.
+ */
+export function SlideShell({ number, kicker, title, children, className }: SlideShellProps) {
+  return (
+    <div data-slide-scroll className="no-scrollbar h-full w-full overflow-y-auto">
+      <div
+        className={cn(
+          "mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center px-6 py-24 sm:px-10 md:py-28 lg:pr-24",
+          className,
+        )}
+      >
+        {(kicker || title) && (
+          <header className="mb-10 md:mb-14">
+            {kicker && (
+              <Reveal className="kicker mb-4 flex items-center gap-3">
+                {number && <span className="text-gradient font-semibold">{number}</span>}
+                <span className="h-px w-8 bg-border" />
+                {kicker}
+              </Reveal>
+            )}
+            {title && (
+              <Reveal>
+                <h2 className="slide-title">{title}</h2>
+              </Reveal>
+            )}
+          </header>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}
