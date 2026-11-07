@@ -63,7 +63,7 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
       const next = Math.min(LAST, Math.max(0, target));
       const now = Date.now();
       if (next === current || now < lockedUntil.current) return;
-      lockedUntil.current = now + (reduce ? 350 : 850);
+      lockedUntil.current = now + (reduce ? 250 : 480);
       indexRef.current = next;
       setState([next, next > current ? 1 : -1]);
       onSlideChange?.(slideAt(next).id);
@@ -109,7 +109,7 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
   // Wheel / trackpad + touch swipe (window-level so chrome overlays count too)
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 14 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      if (Math.abs(e.deltaY) < 8 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       const d = Math.sign(e.deltaY);
       if (canScroll(scrollerOf(e.target), d)) return;
       go(indexRef.current + d);

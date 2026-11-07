@@ -14,7 +14,7 @@ export function AboutSlide() {
   ];
 
   return (
-    <SlideShell kicker="About" title={<>Building at the edge of <span className="text-gradient">AI, vision & IoT</span>.</>}>
+    <SlideShell kicker="About" titleClassName="!text-[clamp(2.75rem,7.5vw,6.5rem)] !leading-[1]" title={<>Building at the edge of <span className="text-gradient">AI, vision & IoT</span>.</>}>
       {/* Without a photo this is the original two-column grid. Once the photo
           loads it sits above the text on small screens and tops the right
           column on large ones. */}
