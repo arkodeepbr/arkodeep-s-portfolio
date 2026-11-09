@@ -10,6 +10,10 @@ type Options = {
   stagger: number;
   /** How often the flickering glyphs change (ms). */
   tick?: number;
+  /** Called when the animation starts (not under reduced motion). */
+  onStart?: () => void;
+  /** Called each time a character locks; `last` is true for the final one. */
+  onLock?: (index: number, last: boolean) => void;
 };
 
 /**
@@ -23,7 +27,7 @@ type Options = {
  */
 export function useScramble(
   ref: RefObject<HTMLElement | null>,
-  { start, stagger, tick = 40 }: Options,
+  { start, stagger, tick = 40, onStart, onLock }: Options,
 ) {
   useEffect(() => {
     const el = ref.current;
@@ -45,6 +49,7 @@ export function useScramble(
     }
 
     el.setAttribute("data-state", "run");
+    onStart?.();
     const t0 = performance.now();
     const timer = window.setInterval(() => {
       const t = performance.now() - t0;
@@ -53,6 +58,7 @@ export function useScramble(
         if (slot.hasAttribute("data-locked")) return;
         if (t >= start + i * stagger) {
           lock(slot);
+          onLock?.(i, i === slots.length - 1);
           return;
         }
         pending++;
@@ -66,5 +72,6 @@ export function useScramble(
     }, tick);
 
     return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, start, stagger, tick]);
 }

@@ -14,7 +14,7 @@
  */
 import { useSyncExternalStore } from "react";
 
-export type SfxKind = "click" | "nav" | "theme" | "on" | "off";
+export type SfxKind = "click" | "theme" | "on" | "off" | "charge" | "tick" | "settle";
 
 type State = { music: boolean; muted: boolean; loading: boolean; error: boolean };
 
@@ -200,7 +200,15 @@ export function toggleMute() {
 
 // ---------- UI effects ----------
 
-const PRIORITY: Record<SfxKind, number> = { click: 1, on: 2, off: 2, nav: 2, theme: 3 };
+const PRIORITY: Record<SfxKind, number> = {
+  click: 1,
+  on: 2,
+  off: 2,
+  charge: 2,
+  settle: 3,
+  theme: 3,
+  tick: 0,
+};
 let current: { gain: GainNode; stop: () => void; at: number; priority: number } | null = null;
 
 function tone(
@@ -227,10 +235,18 @@ function tone(
   return o;
 }
 
-export function sfx(kind: SfxKind) {
+export function sfx(kind: SfxKind, step = 0) {
   hydrate();
   if (state.muted || !ctx || !sfxGain || ctx.state !== "running") return;
   const c = ctx;
+  if (kind === "tick") {
+    // Very short, quiet letter-lock tick. Many of these play in a row, so they
+    // skip the one-effect-at-a-time rule and are not tracked as a voice.
+    const t = c.currentTime + 0.003;
+    const o = tone(c, sfxGain, t, 1400 + step * 70, 900 + step * 40, 0.035, 0.07, "triangle");
+    window.setTimeout(() => o.disconnect(), 200);
+    return;
+  }
   const now = performance.now();
   const priority = PRIORITY[kind];
   if (current && now - current.at < 140) {
@@ -244,9 +260,15 @@ export function sfx(kind: SfxKind) {
   const oscs: OscillatorNode[] = [];
   if (kind === "click") {
     oscs.push(tone(c, voice, t, 1500, 900, 0.06, 0.16));
-  } else if (kind === "nav") {
-    oscs.push(tone(c, voice, t, 320, 640, 0.24, 0.11, "triangle"));
-    oscs.push(tone(c, voice, t + 0.05, 960, 1280, 0.16, 0.06));
+  } else if (kind === "charge") {
+    // Rising sweep while the name is still scrambling.
+    oscs.push(tone(c, voice, t, 140, 560, 0.85, 0.12, "triangle"));
+    oscs.push(tone(c, voice, t + 0.1, 280, 1120, 0.75, 0.05));
+  } else if (kind === "settle") {
+    // Soft chime when the last letter locks.
+    oscs.push(tone(c, voice, t, 523, 523, 0.5, 0.14));
+    oscs.push(tone(c, voice, t + 0.09, 784, 784, 0.55, 0.12));
+    oscs.push(tone(c, voice, t + 0.18, 1047, 1047, 0.6, 0.09));
   } else if (kind === "theme") {
     oscs.push(tone(c, voice, t, 660, 660, 0.16, 0.16));
     oscs.push(tone(c, voice, t + 0.09, 990, 990, 0.22, 0.14));
