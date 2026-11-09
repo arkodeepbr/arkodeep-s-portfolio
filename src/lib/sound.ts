@@ -104,7 +104,7 @@ export function toggleMute() {
 // ---------- per-letter tick ----------
 
 /** "keyboard" = a key press, "coin" = a small metal ting, "card" = a card flick. */
-const TICK_STYLE: "keyboard" | "coin" | "card" = "keyboard";
+const TICK_STYLE: "keyboard" | "coin" | "card" = "card";
 
 let noise: AudioBuffer | null = null;
 function noiseBuffer(c: AudioContext) {
@@ -158,8 +158,10 @@ function playTick(c: AudioContext, out: AudioNode, step: number) {
       b.disconnect();
     }, 300);
   } else {
-    // Card flick: a short airy swish.
-    burst(c, out, t, 0.045, "highpass", 3200 * jitter, 0.7, 0.4);
+    // Card flick, like a deck being riffled: two very short airy swishes per
+    // letter, the second one softer, so it feels quick and light.
+    burst(c, out, t, 0.028, "highpass", 3400 * jitter, 0.7, 0.2);
+    burst(c, out, t + 0.055, 0.024, "highpass", 3800 * jitter, 0.7, 0.12);
   }
 }
 
@@ -225,13 +227,13 @@ export function sfx(kind: SfxKind, step = 0) {
     oscs.push(tone(c, voice, t, 1500, 900, 0.06, 0.16));
   } else if (kind === "charge") {
     // Rising sweep while the name is still scrambling.
-    oscs.push(tone(c, voice, t, 140, 560, 0.85, 0.12, "triangle"));
-    oscs.push(tone(c, voice, t + 0.1, 280, 1120, 0.75, 0.05));
+    oscs.push(tone(c, voice, t, 140, 560, 0.85, 0.07, "triangle"));
+    oscs.push(tone(c, voice, t + 0.1, 280, 1120, 0.75, 0.03));
   } else if (kind === "settle") {
     // Soft chime when the last letter locks.
-    oscs.push(tone(c, voice, t, 523, 523, 0.5, 0.14));
-    oscs.push(tone(c, voice, t + 0.09, 784, 784, 0.55, 0.12));
-    oscs.push(tone(c, voice, t + 0.18, 1047, 1047, 0.6, 0.09));
+    oscs.push(tone(c, voice, t, 523, 523, 0.5, 0.09));
+    oscs.push(tone(c, voice, t + 0.09, 784, 784, 0.55, 0.08));
+    oscs.push(tone(c, voice, t + 0.18, 1047, 1047, 0.6, 0.06));
   } else if (kind === "theme") {
     oscs.push(tone(c, voice, t, 660, 660, 0.16, 0.16));
     oscs.push(tone(c, voice, t + 0.09, 990, 990, 0.22, 0.14));
