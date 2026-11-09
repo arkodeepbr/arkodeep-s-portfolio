@@ -55,6 +55,14 @@ function ensureContext(): AudioContext | null {
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!Ctor) return null;
+  // iOS / Safari: use the "playback" audio category so the hardware silent
+  // switch does not mute Web Audio.
+  try {
+    const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+    if (session) session.type = "playback";
+  } catch {
+    /* not supported */
+  }
   ctx = new Ctor();
   master = ctx.createGain();
   master.gain.value = state.muted ? 0 : 1;
