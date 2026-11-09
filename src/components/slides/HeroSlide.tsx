@@ -93,14 +93,17 @@ export function HeroSlide() {
             ease: [0.22, 1, 0.36, 1],
           }}
         >
-          <img
-            src={photo}
-            alt={profile.name}
-            width={991}
-            height={1400}
-            draggable={false}
-            className="hero-portrait-img"
-          />
+          <div aria-hidden className="hero-portrait-glow" />
+          <div className="hero-portrait-clip">
+            <img
+              src={photo}
+              alt={profile.name}
+              width={991}
+              height={1400}
+              draggable={false}
+              className="hero-portrait-img"
+            />
+          </div>
         </motion.div>
       )}
     </SlideShell>
