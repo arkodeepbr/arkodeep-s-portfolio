@@ -1,7 +1,7 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Github, Linkedin, MapPin } from "lucide-react";
 
 import { useDeck } from "@/components/deck/DeckContext";
-import { ProfilePhoto } from "@/components/deck/ProfilePhoto";
 import { Reveal } from "@/components/deck/Reveal";
 import { ScrambleName } from "@/components/deck/ScrambleName";
 import { ScrambleText, type ScrambleTextPart } from "@/components/deck/ScrambleText";
@@ -19,12 +19,13 @@ function roleParts(text: string): ScrambleTextPart[] {
 
 export function HeroSlide() {
   const { goTo } = useDeck();
-  const photo = useProfilePhoto();
+  const photo = useProfilePhoto(profile.showProfilePhoto ? profile.heroImage : undefined);
+  const reduce = useReducedMotion();
 
   return (
     <SlideShell>
       <div aria-hidden className="hero-glow pointer-events-none fixed inset-0 -z-10" />
-      <div>
+      <div className="hero-copy">
         <Reveal className="kicker mb-8 flex items-center gap-3">
           <span className="relative flex size-2">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-cyan opacity-60" />
@@ -34,10 +35,8 @@ export function HeroSlide() {
         </Reveal>
 
         <Reveal>
-          {/* With a photo, it sits over the bottom edge of the name (see .hero-photo) */}
           <div className="scr-wrap relative w-fit">
             <ScrambleName firstName={profile.firstName} lastName={profile.lastName} />
-            {photo && <ProfilePhoto src={photo} alt={profile.name} className="hero-photo" />}
           </div>
         </Reveal>
 
@@ -80,6 +79,30 @@ export function HeroSlide() {
           Scroll, swipe or use the arrow keys
         </Reveal>
       </div>
+
+      {/* Transparent cut-out on the right (below the text on phones). Never
+          inside a card or frame; see .hero-portrait for the placement. */}
+      {photo && (
+        <motion.div
+          className="hero-portrait"
+          initial={reduce ? { opacity: 0 } : { opacity: 0, y: 70 }}
+          animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{
+            duration: reduce ? 0.2 : 0.9,
+            delay: reduce ? 0 : 0.35,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+        >
+          <img
+            src={photo}
+            alt={profile.name}
+            width={991}
+            height={1400}
+            draggable={false}
+            className="hero-portrait-img"
+          />
+        </motion.div>
+      )}
     </SlideShell>
   );
 }

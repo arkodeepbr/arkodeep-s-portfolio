@@ -20,6 +20,8 @@ export const profile = {
   /** Drop a photo at public/profile.jpg. Nothing is shown until it loads. */
   profileImage: "/profile.jpg",
   showProfilePhoto: true,
+  /** Transparent cut-out used only by the home hero (public/profile-hero.webp). */
+  heroImage: "/profile-hero.webp",
 };
 
 export const about =
