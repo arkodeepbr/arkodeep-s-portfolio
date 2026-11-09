@@ -435,24 +435,58 @@
   --fs: clamp(4.5rem, min(14vw, 20vh), 13.75rem);
 }
 
-/* Profile photo (only rendered once /profile.jpg loads): sits in front of the
-   bottom edge of the name. Small corner overlap on phones, to the right of the
-   name on wide screens. */
-.hero-photo {
+/* Home hero layout. Text stays in the left column; the transparent portrait
+   gets the right ~40%. Phones: portrait stacks under the buttons. md and up:
+   it is fixed to the bottom of the slide with its centre at 82.5% of the
+   viewport width, and the text column is capped so the two never touch. */
+.hero-portrait {
+  --w: min(78vw, 20rem);
+  position: relative;
+  width: var(--w);
+  margin: 2.5rem auto 0;
+  pointer-events: none;
+  user-select: none;
+}
+.hero-portrait::before {
+  content: "";
   position: absolute;
-  z-index: 10;
-  right: 0;
-  bottom: -2.25rem;
-  width: 4.5rem;
+  inset: -12% -30% 0;
+  z-index: -1;
+  background: radial-gradient(
+    closest-side at 50% 58%,
+    color-mix(in oklab, var(--brand-cyan) calc(var(--hero-glow) * 50%), transparent),
+    color-mix(in oklab, var(--brand-indigo) calc(var(--hero-glow) * 28%), transparent) 55%,
+    transparent 100%
+  );
+}
+.hero-portrait-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (min-width: 48rem) {
+  .hero-portrait {
+    --w: min(clamp(15rem, 34vw, 20rem), 60vh);
+    position: fixed;
+    bottom: 0;
+    left: calc(82.5vw - var(--w) / 2);
+    margin: 0;
+  }
+  .hero-copy {
+    max-width: calc(82.5vw - var(--w, 0px) / 2 - 2rem - max(0px, (100vw - 72rem) / 2) - 2.5rem);
+  }
+  .hero-copy,
+  .hero-portrait {
+    --w: min(clamp(15rem, 34vw, 20rem), 60vh);
+  }
 }
 
 @media (min-width: 64rem) {
-  .hero-photo {
-    right: auto;
-    left: 100%;
-    margin-left: calc(var(--fs) * -0.3);
-    bottom: calc(var(--fs) * -1.05);
-    width: calc(var(--fs) * 1.75);
+  .hero-copy,
+  .hero-portrait {
+    --w: min(clamp(18.75rem, 31vw, 30rem), 60vh);
   }
 }
 

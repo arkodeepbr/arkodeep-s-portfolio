@@ -24,11 +24,11 @@ export function preloadImage(src: string): Promise<boolean> {
  * Returns null while loading, when disabled, or when the file is missing —
  * so callers render nothing at all in those cases.
  */
-export function useProfilePhoto(): string | null {
+export function useProfilePhoto(source: string | undefined = profile.profileImage): string | null {
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 
   useEffect(() => {
-    const src = profile.profileImage;
+    const src = source;
     if (!profile.showProfilePhoto || !src) return;
     let active = true;
     void preloadImage(src).then((ok) => {
@@ -37,7 +37,7 @@ export function useProfilePhoto(): string | null {
     return () => {
       active = false;
     };
-  }, []);
+  }, [source]);
 
   return loadedSrc;
 }
