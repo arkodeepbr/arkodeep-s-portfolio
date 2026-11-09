@@ -28,6 +28,7 @@ export function ThemeToggle() {
     <Button
       variant="glass"
       size="icon"
+      data-sfx="theme"
       onClick={toggle}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >

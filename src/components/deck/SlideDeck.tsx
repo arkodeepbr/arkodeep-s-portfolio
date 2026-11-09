@@ -11,6 +11,7 @@ import { ProjectsSlide } from "@/components/slides/ProjectsSlide";
 import { SkillsSlide } from "@/components/slides/SkillsSlide";
 import { slideAt, slides, type SlideId } from "@/data/portfolio";
 import { AnimatedBackground } from "./AnimatedBackground";
+import { sfx } from "@/lib/sound";
 import { BottomBar, DotNav, ProgressBar, TopBar } from "./DeckChrome";
 import { DeckContext } from "./DeckContext";
 import { LightningCursor } from "./LightningCursor";
@@ -41,7 +42,9 @@ function canScroll(el: HTMLElement | null, dir: number) {
 }
 
 function isTypingTarget(t: EventTarget | null) {
-  return t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  return (
+    t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
+  );
 }
 
 type SlideDeckProps = {
@@ -51,7 +54,10 @@ type SlideDeckProps = {
 
 export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
   const reduce = useReducedMotion();
-  const initialIndex = Math.max(0, slides.findIndex((s) => s.id === initialId));
+  const initialIndex = Math.max(
+    0,
+    slides.findIndex((s) => s.id === initialId),
+  );
   const [[index, dir], setState] = useState<[number, number]>([initialIndex, 0]);
   const indexRef = useRef(index);
   const lockedUntil = useRef(0);
@@ -65,6 +71,7 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
       if (next === current || now < lockedUntil.current) return;
       lockedUntil.current = now + (reduce ? 250 : 480);
       indexRef.current = next;
+      sfx("nav");
       setState([next, next > current ? 1 : -1]);
       onSlideChange?.(slideAt(next).id);
     },
