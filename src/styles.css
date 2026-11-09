@@ -436,24 +436,28 @@
 }
 
 /* Home hero layout. Text stays in the left column; the transparent portrait
-   gets the right ~40%. Phones: portrait stacks under the buttons. md and up:
-   it is fixed to the bottom of the slide with its centre at 82.5% of the
-   viewport width, and the text column is capped so the two never touch. */
+   is anchored to the bottom-right and sized by viewport width (about 41%),
+   capped so it never grows into the name. Its lower body is cropped by the
+   hero's bottom edge (overflow hidden), and its head starts around the top of
+   the name. Phones: portrait stacks under the buttons. */
 .hero-portrait {
-  --w: min(78vw, 20rem);
+  --w: min(86vw, 24rem);
   position: relative;
   width: var(--w);
-  margin: 2.5rem auto 0;
+  margin: 2rem auto -4.5rem;
   pointer-events: none;
   user-select: none;
 }
-.hero-portrait::before {
-  content: "";
+.hero-portrait-clip {
+  height: calc(var(--w) * 1.05);
+  overflow: hidden;
+}
+.hero-portrait-glow {
   position: absolute;
-  inset: -12% -30% 0;
+  inset: -10% -32% -10%;
   z-index: -1;
   background: radial-gradient(
-    closest-side at 50% 58%,
+    closest-side at 50% 52%,
     color-mix(in oklab, var(--brand-cyan) calc(var(--hero-glow) * 50%), transparent),
     color-mix(in oklab, var(--brand-indigo) calc(var(--hero-glow) * 28%), transparent) 55%,
     transparent 100%
@@ -467,26 +471,26 @@
 }
 
 @media (min-width: 48rem) {
+  .hero-copy,
   .hero-portrait {
-    --w: min(clamp(15rem, 34vw, 20rem), 60vh);
+    /* ~41% of the width, never taller than the room available, never wider
+       than 43rem so the name keeps a clear gap on very wide screens. */
+    --w: min(41vw, 85vh, 43rem);
+    --h: calc(var(--w) * 1.4126); /* image is 991 x 1400 */
+  }
+  .hero-portrait {
     position: fixed;
     bottom: 0;
-    left: calc(82.5vw - var(--w) / 2);
+    right: -2vw;
+    left: auto;
     margin: 0;
+    height: min(var(--h), 84vh);
+  }
+  .hero-portrait-clip {
+    height: 100%;
   }
   .hero-copy {
-    max-width: calc(82.5vw - var(--w, 0px) / 2 - 2rem - max(0px, (100vw - 72rem) / 2) - 2.5rem);
-  }
-  .hero-copy,
-  .hero-portrait {
-    --w: min(clamp(15rem, 34vw, 20rem), 60vh);
-  }
-}
-
-@media (min-width: 64rem) {
-  .hero-copy,
-  .hero-portrait {
-    --w: min(clamp(18.75rem, 31vw, 30rem), 60vh);
+    max-width: calc(100vw - var(--w) + 1.5vw - 1.5rem - max(0px, (100vw - 72rem) / 2) - 2.5rem);
   }
 }
 
