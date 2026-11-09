@@ -490,7 +490,9 @@
     height: 100%;
   }
   .hero-copy {
-    max-width: calc(100vw - var(--w) + 1.5vw - 1.5rem - max(0px, (100vw - 72rem) / 2) - 2.5rem);
+    max-width: calc(
+      100vw - var(--w) * 0.92 + 1.5vw - 1.5rem - max(0px, (100vw - 72rem) / 2) - 2.5rem
+    );
   }
 }
 

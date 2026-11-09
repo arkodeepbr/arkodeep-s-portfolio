@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Github, Linkedin, MapPin } from "lucide-react";
+import { ArrowRight, Download, Github, Linkedin, MapPin } from "lucide-react";
 
 import { useDeck } from "@/components/deck/DeckContext";
 import { Reveal } from "@/components/deck/Reveal";
@@ -50,6 +50,11 @@ export function HeroSlide() {
         </Reveal>
 
         <Reveal className="mt-12 flex flex-wrap items-center gap-3">
+          <Button variant="hero" size="xl" asChild>
+            <a href={profile.resumeUrl} download="Arkodeep_Banerjee_Resume.pdf">
+              <Download /> Download Resume
+            </a>
+          </Button>
           <Button variant="hero" size="xl" onClick={() => goTo("projects")}>
             View projects <ArrowRight />
           </Button>
