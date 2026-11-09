@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { profile, slideAt, slides } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
+import { SoundControls } from "./SoundControls";
 import { ThemeToggle } from "./ThemeToggle";
 
 type ChromeProps = {
@@ -37,7 +38,10 @@ export function TopBar({ onSelect }: Pick<ChromeProps, "onSelect">) {
         </span>
         <span className="hidden sm:inline">{profile.name}</span>
       </button>
-      <ThemeToggle />
+      <div className="flex items-center gap-2">
+        <SoundControls />
+        <ThemeToggle />
+      </div>
     </div>
   );
 }
