@@ -11,7 +11,6 @@ import { ProjectsSlide } from "@/components/slides/ProjectsSlide";
 import { SkillsSlide } from "@/components/slides/SkillsSlide";
 import { slideAt, slides, type SlideId } from "@/data/portfolio";
 import { AnimatedBackground } from "./AnimatedBackground";
-import { sfx } from "@/lib/sound";
 import { BottomBar, DotNav, ProgressBar, TopBar } from "./DeckChrome";
 import { DeckContext } from "./DeckContext";
 import { LightningCursor } from "./LightningCursor";
@@ -71,7 +70,6 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
       if (next === current || now < lockedUntil.current) return;
       lockedUntil.current = now + (reduce ? 250 : 480);
       indexRef.current = next;
-      sfx("nav");
       setState([next, next > current ? 1 : -1]);
       onSlideChange?.(slideAt(next).id);
     },
