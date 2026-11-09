@@ -19,7 +19,7 @@ export type SfxKind = "click" | "nav" | "theme" | "on" | "off";
 type State = { music: boolean; muted: boolean; loading: boolean; error: boolean };
 
 const MUSIC_URL = "/audio/ambient-loop.mp3";
-const MUSIC_GAIN = 0.32;
+const MUSIC_GAIN = 0.9;
 const MUTE_KEY = "sound-muted";
 
 let state: State = { music: false, muted: false, loading: false, error: false };
@@ -69,7 +69,7 @@ function ensureContext(): AudioContext | null {
   musicGain = ctx.createGain();
   musicGain.gain.value = 0;
   sfxGain = ctx.createGain();
-  sfxGain.gain.value = 0.9;
+  sfxGain.gain.value = 1;
   musicGain.connect(master);
   sfxGain.connect(master);
   master.connect(ctx.destination);
@@ -243,19 +243,19 @@ export function sfx(kind: SfxKind) {
   const t = c.currentTime + 0.005;
   const oscs: OscillatorNode[] = [];
   if (kind === "click") {
-    oscs.push(tone(c, voice, t, 1500, 900, 0.05, 0.05));
+    oscs.push(tone(c, voice, t, 1500, 900, 0.06, 0.16));
   } else if (kind === "nav") {
-    oscs.push(tone(c, voice, t, 320, 640, 0.22, 0.035, "triangle"));
-    oscs.push(tone(c, voice, t + 0.05, 960, 1280, 0.14, 0.018));
+    oscs.push(tone(c, voice, t, 320, 640, 0.24, 0.11, "triangle"));
+    oscs.push(tone(c, voice, t + 0.05, 960, 1280, 0.16, 0.06));
   } else if (kind === "theme") {
-    oscs.push(tone(c, voice, t, 660, 660, 0.14, 0.05));
-    oscs.push(tone(c, voice, t + 0.09, 990, 990, 0.2, 0.045));
+    oscs.push(tone(c, voice, t, 660, 660, 0.16, 0.16));
+    oscs.push(tone(c, voice, t + 0.09, 990, 990, 0.22, 0.14));
   } else if (kind === "on") {
-    oscs.push(tone(c, voice, t, 520, 520, 0.12, 0.045));
-    oscs.push(tone(c, voice, t + 0.08, 780, 780, 0.16, 0.045));
+    oscs.push(tone(c, voice, t, 520, 520, 0.13, 0.14));
+    oscs.push(tone(c, voice, t + 0.08, 780, 780, 0.17, 0.14));
   } else {
-    oscs.push(tone(c, voice, t, 780, 780, 0.1, 0.04));
-    oscs.push(tone(c, voice, t + 0.07, 520, 520, 0.14, 0.04));
+    oscs.push(tone(c, voice, t, 780, 780, 0.11, 0.13));
+    oscs.push(tone(c, voice, t + 0.07, 520, 520, 0.15, 0.13));
   }
   const entry = {
     gain: voice,
