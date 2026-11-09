@@ -101,6 +101,68 @@ export function toggleMute() {
   if (!next) window.setTimeout(() => sfx("on"), 40);
 }
 
+// ---------- per-letter tick ----------
+
+/** "keyboard" = a key press, "coin" = a small metal ting, "card" = a card flick. */
+const TICK_STYLE: "keyboard" | "coin" | "card" = "keyboard";
+
+let noise: AudioBuffer | null = null;
+function noiseBuffer(c: AudioContext) {
+  if (noise) return noise;
+  noise = c.createBuffer(1, Math.floor(c.sampleRate * 0.2), c.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return noise;
+}
+
+function burst(
+  c: AudioContext,
+  out: AudioNode,
+  t: number,
+  dur: number,
+  type: BiquadFilterType,
+  freq: number,
+  q: number,
+  peak: number,
+) {
+  const src = c.createBufferSource();
+  src.buffer = noiseBuffer(c);
+  const f = c.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(peak, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f).connect(g).connect(out);
+  src.start(t, Math.random() * 0.1, dur + 0.02);
+  window.setTimeout(() => g.disconnect(), (dur + 0.2) * 1000);
+}
+
+function playTick(c: AudioContext, out: AudioNode, step: number) {
+  const t = c.currentTime + 0.003;
+  const jitter = 0.9 + Math.random() * 0.2;
+  if (TICK_STYLE === "keyboard") {
+    // Key press: a sharp click plus a short low "thock".
+    burst(c, out, t, 0.03, "bandpass", 2600 * jitter, 1.2, 0.5);
+    burst(c, out, t + 0.004, 0.05, "lowpass", 900, 0.8, 0.35);
+    const o = tone(c, out, t, 190 * jitter, 110, 0.05, 0.22, "sine");
+    window.setTimeout(() => o.disconnect(), 300);
+  } else if (TICK_STYLE === "coin") {
+    // Small metal ting, slightly higher for later letters.
+    const base = (2900 + step * 40) * jitter;
+    const a = tone(c, out, t, base, base, 0.11, 0.1, "sine");
+    const b = tone(c, out, t, base * 1.5, base * 1.5, 0.08, 0.06, "sine");
+    window.setTimeout(() => {
+      a.disconnect();
+      b.disconnect();
+    }, 300);
+  } else {
+    // Card flick: a short airy swish.
+    burst(c, out, t, 0.045, "highpass", 3200 * jitter, 0.7, 0.4);
+  }
+}
+
 // ---------- UI effects ----------
 
 const PRIORITY: Record<SfxKind, number> = {
@@ -143,11 +205,9 @@ export function sfx(kind: SfxKind, step = 0) {
   if (state.muted || !ctx || !sfxGain || ctx.state !== "running") return;
   const c = ctx;
   if (kind === "tick") {
-    // Very short, quiet letter-lock tick. Many of these play in a row, so they
-    // skip the one-effect-at-a-time rule and are not tracked as a voice.
-    const t = c.currentTime + 0.003;
-    const o = tone(c, sfxGain, t, 1400 + step * 70, 900 + step * 40, 0.035, 0.07, "triangle");
-    window.setTimeout(() => o.disconnect(), 200);
+    // Per-letter sound. These play in a quick run, so they skip the
+    // one-effect-at-a-time rule and are not tracked as a voice.
+    playTick(c, sfxGain, step);
     return;
   }
   const now = performance.now();
