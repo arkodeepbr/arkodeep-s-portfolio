@@ -1,16 +1,16 @@
-import { LoaderCircle, Music, Volume2, VolumeX } from "lucide-react";
+import { Volume2, VolumeX } from "lucide-react";
 import { useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
-import { sfx, toggleMusic, toggleMute, unlockAudio, useSound } from "@/lib/sound";
+import { sfx, toggleMute, unlockAudio, useSound } from "@/lib/sound";
 
 /**
- * Two small buttons next to the theme toggle: background music (off until
- * clicked) and a global mute for music + UI effects. Also unlocks audio on the
- * first user gesture and plays the subtle click effect for buttons and links.
+ * Sound on/off button next to the theme toggle: mutes or unmutes the name-reveal
+ * and click effects. Also unlocks audio on the first user gesture and plays the
+ * subtle click effect for buttons and links.
  */
 export function SoundControls() {
-  const { music, muted, loading, error } = useSound();
+  const { muted } = useSound();
 
   useEffect(() => {
     const unlock = () => unlockAudio();
@@ -34,29 +34,8 @@ export function SoundControls() {
     };
   }, []);
 
-  const musicOn = music && !muted;
   return (
     <div className="flex items-center gap-2" role="group" aria-label="Sound">
-      <Button
-        variant={musicOn ? "hero" : "glass"}
-        size="icon"
-        className="relative"
-        data-sfx="none"
-        onClick={() => void toggleMusic()}
-        aria-pressed={music}
-        aria-label={music ? "Turn background music off" : "Turn background music on"}
-        title={
-          error ? "Music could not start. Tap to try again." : music ? "Music on" : "Music off"
-        }
-      >
-        {loading ? <LoaderCircle className="animate-spin" /> : <Music />}
-        {!music && (
-          <span
-            aria-hidden
-            className="pointer-events-none absolute h-px w-5 -rotate-45 bg-current opacity-80"
-          />
-        )}
-      </Button>
       <Button
         variant="glass"
         size="icon"

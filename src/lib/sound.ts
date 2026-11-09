@@ -1,28 +1,23 @@
 /**
- * Portfolio sound system (no dependencies, no external audio).
+ * Portfolio sound system (no dependencies, no audio files).
  *
- * - Background music: public/audio/ambient-loop.mp3, a 32 s seamless loop made for
- *   this site. OFF by default; it only starts from a click on the music toggle
- *   (browsers block audio before a user gesture).
- * - UI effects (click / navigation / theme / toggle) are tiny synthesised tones,
- *   so there are no extra files to load.
- * - One shared AudioContext, one music source at a time, and at most one effect
- *   at a time (a newer, higher-priority effect cuts the older one), so nothing
- *   stacks or doubles up.
- * - A global mute silences both music and effects. The mute choice is remembered;
- *   the music state is deliberately not (music is always off on a fresh visit).
+ * - Short synthesised effects: a sweep, per-letter ticks and a chime while the
+ *   hero name reveals, plus a click effect and a theme-change chime.
+ * - One shared AudioContext and at most one effect at a time (a newer,
+ *   higher-priority effect cuts the older one), so nothing stacks.
+ * - A global mute silences everything and is remembered.
+ * - Browsers only allow audio after a click, tap or key press, so nothing plays
+ *   before the visitor's first interaction.
  */
 import { useSyncExternalStore } from "react";
 
 export type SfxKind = "click" | "theme" | "on" | "off" | "charge" | "tick" | "settle";
 
-type State = { music: boolean; muted: boolean; loading: boolean; error: boolean };
+type State = { muted: boolean };
 
-const MUSIC_URL = "/audio/ambient-loop.mp3";
-const MUSIC_GAIN = 0.9;
 const MUTE_KEY = "sound-muted";
 
-let state: State = { music: false, muted: false, loading: false, error: false };
+let state: State = { muted: false };
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch };
@@ -31,11 +26,7 @@ const set = (patch: Partial<State>) => {
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let musicGain: GainNode | null = null;
 let sfxGain: GainNode | null = null;
-let musicBuffer: AudioBuffer | null = null;
-let musicSource: AudioBufferSourceNode | null = null;
-let loadPromise: Promise<AudioBuffer | null> | null = null;
 let hydrated = false;
 
 function hydrate() {
@@ -66,11 +57,8 @@ function ensureContext(): AudioContext | null {
   ctx = new Ctor();
   master = ctx.createGain();
   master.gain.value = state.muted ? 0 : 1;
-  musicGain = ctx.createGain();
-  musicGain.gain.value = 0;
   sfxGain = ctx.createGain();
   sfxGain.gain.value = 1;
-  musicGain.connect(master);
   sfxGain.connect(master);
   master.connect(ctx.destination);
   document.addEventListener("visibilitychange", () => {
@@ -87,97 +75,12 @@ export function unlockAudio() {
   if (c && c.state === "suspended" && !document.hidden) void c.resume();
 }
 
-function loadMusic(): Promise<AudioBuffer | null> {
-  if (musicBuffer) return Promise.resolve(musicBuffer);
-  if (loadPromise) return loadPromise;
-  const c = ensureContext();
-  if (!c) return Promise.resolve(null);
-  loadPromise = fetch(MUSIC_URL)
-    .then((r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.arrayBuffer();
-    })
-    .then((data) => c.decodeAudioData(data))
-    .then((buf) => (musicBuffer = buf))
-    .catch(() => {
-      loadPromise = null;
-      return null;
-    });
-  return loadPromise;
-}
-
-function startMusic() {
-  const c = ctx;
-  if (!c || !musicGain || !musicBuffer || musicSource) return; // never two sources
-  const src = c.createBufferSource();
-  src.buffer = musicBuffer;
-  src.loop = true;
-  src.connect(musicGain);
-  src.start();
-  musicSource = src;
-  const t = c.currentTime;
-  musicGain.gain.cancelScheduledValues(t);
-  musicGain.gain.setValueAtTime(musicGain.gain.value, t);
-  musicGain.gain.linearRampToValueAtTime(MUSIC_GAIN, t + 1.6);
-}
-
-function stopMusic() {
-  const c = ctx;
-  const src = musicSource;
-  if (!c || !musicGain || !src) return;
-  musicSource = null;
-  const t = c.currentTime;
-  musicGain.gain.cancelScheduledValues(t);
-  musicGain.gain.setValueAtTime(musicGain.gain.value, t);
-  musicGain.gain.linearRampToValueAtTime(0, t + 0.6);
-  window.setTimeout(() => {
-    try {
-      src.stop();
-      src.disconnect();
-    } catch {
-      /* already stopped */
-    }
-  }, 700);
-}
-
 function setMasterMuted(muted: boolean) {
   if (!ctx || !master) return;
   const t = ctx.currentTime;
   master.gain.cancelScheduledValues(t);
   master.gain.setValueAtTime(master.gain.value, t);
   master.gain.linearRampToValueAtTime(muted ? 0 : 1, t + 0.12);
-}
-
-export async function toggleMusic() {
-  hydrate();
-  const c = ensureContext();
-  if (!c) {
-    set({ error: true });
-    return;
-  }
-  if (state.music) {
-    set({ music: false });
-    stopMusic();
-    sfx("off");
-    return;
-  }
-  // Turning music on is an explicit request, so it also un-mutes.
-  if (state.muted) setMuted(false);
-  set({ music: true, loading: !musicBuffer, error: false });
-  try {
-    await c.resume();
-  } catch {
-    /* resume can fail outside a gesture; handled by the state check below */
-  }
-  const buf = await loadMusic();
-  if (!state.music) return; // switched off while loading
-  if (!buf || c.state !== "running") {
-    set({ music: false, loading: false, error: true });
-    return;
-  }
-  set({ loading: false });
-  startMusic();
-  sfx("on");
 }
 
 function setMuted(muted: boolean) {
@@ -310,7 +213,7 @@ const subscribe = (l: () => void) => {
   listeners.add(l);
   return () => listeners.delete(l);
 };
-const serverState: State = { music: false, muted: false, loading: false, error: false };
+const serverState: State = { muted: false };
 
 export function useSound(): State {
   return useSyncExternalStore(
