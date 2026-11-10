@@ -25,7 +25,7 @@ export const profile = {
 };
 
 export const about =
-  "Computer Science & Data Science undergraduate at RV College of Engineering with hands-on experience across hackathons, IoT projects, computer vision and full-stack AI apps. Winner of Hack4Soc 3.0 (IEEE) for building a privacy-first, edge-based fitness application, and builder of an AI business assistant for merchants at the Paytm AI Hackathon. Active member of Studio Zero and the Rotaract Club of RVCE, with hackathon and coding-competition credentials from IIT Madras, IISc Bangalore, NITK Surathkal and The Economic Times.";
+  "Computer Science & Data Science undergraduate at RV College of Engineering with hands-on experience across hackathons, IoT projects, computer vision and full-stack AI apps. Winner of Hack4Soc 3.0 (IEEE) for building a privacy-first, edge-based fitness application, and builder of an AI business assistant for merchants at the Paytm AI Hackathon. Senior Associate at the RVCE ACM Student Chapter and active member of Studio Zero and the Rotaract Club of RVCE, with hackathon and coding-competition credentials from IIT Madras, IISc Bangalore, NITK Surathkal and The Economic Times.";
 
 /** Short highlights pulled from the About paragraph, shown as chips. */
 export const aboutHighlights = [
@@ -62,6 +62,11 @@ export type Experience = {
 };
 
 export const experience: Experience[] = [
+  {
+    role: "Senior Associate",
+    org: "RVCE ACM Student Chapter",
+    period: "Nov 2026 – Present",
+  },
   {
     role: "Member",
     org: "Studio Zero",
@@ -144,7 +149,12 @@ export type Achievement = {
 
 export const achievements: Achievement[] = [
   { title: "Hack4Soc 3.0", result: "1st Place", org: "IEEE", date: "Jun 2026" },
-  { title: "ET AI Hackathon", result: "Semi-Finalist", org: "The Economic Times", date: "May 2026" },
+  {
+    title: "ET AI Hackathon",
+    result: "Semi-Finalist",
+    org: "The Economic Times",
+    date: "May 2026",
+  },
   {
     title: "Lazarus Missions — Nuclear Winter",
     org: "NITK Surathkal Alumni Assoc.",
