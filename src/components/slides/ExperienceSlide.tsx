@@ -7,7 +7,7 @@ import { experience } from "@/data/portfolio";
 export function ExperienceSlide() {
   return (
     <SlideShell kicker="Experience" title="Communities I build with.">
-      <RevealGroup className="grid gap-5 md:grid-cols-2">
+      <RevealGroup className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {experience.map((x) => (
           <Reveal key={x.org} className="glass rounded-3xl p-7 md:p-9">
             <div className="flex items-center justify-between gap-4">
