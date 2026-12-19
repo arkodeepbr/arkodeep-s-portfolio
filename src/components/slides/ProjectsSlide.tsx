@@ -131,7 +131,7 @@ function ProjectRow({
                 <img
                   src={p.screenshot}
                   alt={`${p.title} dashboard`}
-                  className="mt-6 w-full rounded-2xl border border-glass-border"
+                  className="mx-auto mt-6 h-auto max-h-96 max-w-full rounded-2xl border border-glass-border object-contain"
                 />
               )}
               {p.repo && (
