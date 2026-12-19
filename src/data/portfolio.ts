@@ -150,7 +150,6 @@ export type Achievement = {
 };
 
 export const achievements: Achievement[] = [
-  { title: "IPMV Conference 2027", result: "Shortlisted (Tokyo, Japan)", org: "[ORGANISER]", date: "[MON YYYY]" },
   { title: "Hack4Soc 3.0", result: "1st Place", org: "IEEE", date: "Jun 2026" },
   {
     title: "ET AI Hackathon",
