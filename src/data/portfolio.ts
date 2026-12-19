@@ -135,7 +135,6 @@ export const projects: Project[] = [
     event: "1st Year Project",
     date: "Aug 2026",
     summary: "Real-time fabric defect detection from a mobile camera using deep learning and computer vision.",
-    screenshot: "/loomvision-dashboard.png",
     award: "Shortlisted for IPMV Conference 2027, Tokyo, Japan",
     repo: "https://github.com/arkodeepbr/loomvision-",
     tags: ["PyTorch", "PatchCore", "OpenCV", "Flask-SocketIO", "Twilio"],
