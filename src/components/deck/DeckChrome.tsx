@@ -3,7 +3,6 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 
 import { profile, slideAt, slides } from "@/data/portfolio";
 import { cn } from "@/lib/utils";
-import { SoundControls } from "./SoundControls";
 import { ThemeToggle } from "./ThemeToggle";
 
 type ChromeProps = {
@@ -14,7 +13,15 @@ type ChromeProps = {
 export function ProgressBar({ index }: { index: number }) {
   const progress = (index + 1) / slides.length;
   return (
-    <div className="fixed inset-x-0 top-0 z-40 h-[3px] bg-border/40">
+    <div
+      className="fixed inset-x-0 top-0 z-40 h-[3px] bg-border/40"
+      role="progressbar"
+      aria-label="Portfolio slide progress"
+      aria-valuemin={1}
+      aria-valuemax={slides.length}
+      aria-valuenow={index + 1}
+      aria-valuetext={`${slideAt(index).label}, slide ${index + 1} of ${slides.length}`}
+    >
       <motion.div
         className="bg-gradient-accent h-full origin-left shadow-glow"
         initial={false}
@@ -38,10 +45,7 @@ export function TopBar({ onSelect }: Pick<ChromeProps, "onSelect">) {
         </span>
         <span className="hidden sm:inline">{profile.name}</span>
       </button>
-      <div className="flex items-center gap-2">
-        <SoundControls />
-        <ThemeToggle />
-      </div>
+      <ThemeToggle />
     </div>
   );
 }

@@ -1,7 +1,6 @@
 import { useRef } from "react";
 
 import { cn } from "@/lib/utils";
-import { sfx } from "@/lib/sound";
 import { useScramble } from "./useScramble";
 
 type ScrambleNameProps = {
@@ -24,14 +23,7 @@ const STAGGER_MS = 130;
 
 export function ScrambleName({ firstName, lastName, className }: ScrambleNameProps) {
   const root = useRef<HTMLHeadingElement>(null);
-  useScramble(root, {
-    start: START_MS,
-    stagger: STAGGER_MS,
-    // Sound follows the reveal; it only plays once the browser allows audio
-    // (after the visitor's first click, tap or key press) and when not muted.
-    onStart: () => sfx("charge"),
-    onLock: (i, last) => sfx(last ? "settle" : "tick", i),
-  });
+  useScramble(root, { start: START_MS, stagger: STAGGER_MS });
 
   const word = (text: string, offset: number) => (
     <span aria-hidden className="scr-word">

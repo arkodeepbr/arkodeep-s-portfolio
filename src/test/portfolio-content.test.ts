@@ -7,11 +7,9 @@ describe("portfolio content", () => {
     expect(slides.map((s) => s.id)).toEqual([
       "home",
       "about",
-      "education",
-      "experience",
+      "skills",
       "projects",
       "achievements",
-      "skills",
       "contact",
     ]);
   });
@@ -20,14 +18,16 @@ describe("portfolio content", () => {
     expect(projects.filter((p) => p.featured).map((p) => p.id)).toEqual(["hack4soc"]);
   });
 
-  it("dates the Paytm AI Hackathon project Oct 2026 and links its repo", () => {
+  it("links only verified public project repositories", () => {
+    const hack4soc = projects.find((p) => p.id === "hack4soc");
     const paytm = projects.find((p) => p.id === "paytm");
+    expect(hack4soc?.repo).toBe("https://github.com/arkodeepbr/Fit-sense-ai");
     expect(paytm?.date).toBe("Oct 2026");
-    expect(paytm?.repo).toBe("https://github.com/arkodeepbr/ai-business-partner-for-merchants");
+    expect(paytm?.repo).toBeUndefined();
   });
 
-  it("points the profile photo at /profile.jpg and has it switched on", () => {
-    expect(profile.profileImage).toBe("/profile.jpg");
+  it("points the profile photo at /profile.png and has it switched on", () => {
+    expect(profile.profileImage).toBe("/profile.png");
     expect(profile.showProfilePhoto).toBe(true);
   });
 });

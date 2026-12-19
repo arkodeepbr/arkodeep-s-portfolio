@@ -1,5 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
+import { playTypingSound, unlockSound } from "@/lib/sound-effects";
+
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*@$";
 const randomGlyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)] ?? "A";
 
@@ -10,10 +12,6 @@ type Options = {
   stagger: number;
   /** How often the flickering glyphs change (ms). */
   tick?: number;
-  /** Called when the animation starts (not under reduced motion). */
-  onStart?: () => void;
-  /** Called each time a character locks; `last` is true for the final one. */
-  onLock?: (index: number, last: boolean) => void;
 };
 
 /**
@@ -27,15 +25,17 @@ type Options = {
  */
 export function useScramble(
   ref: RefObject<HTMLElement | null>,
-  { start, stagger, tick = 40, onStart, onLock }: Options,
+  { start, stagger, tick = 40 }: Options,
 ) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    unlockSound();
     const slots = Array.from(el.querySelectorAll<HTMLElement>("[data-scr-slot]"));
     const liveOf = (slot: HTMLElement) => slot.querySelector<HTMLElement>("[data-scr-live]");
-    const lock = (slot: HTMLElement) => {
+    const lock = (slot: HTMLElement, index: number) => {
       slot.setAttribute("data-locked", "true");
+      playTypingSound(index);
       const live = liveOf(slot);
       if (live) live.textContent = "";
     };
@@ -43,13 +43,12 @@ export function useScramble(
     for (const slot of slots) slot.removeAttribute("data-locked");
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      slots.forEach(lock);
+      slots.forEach((slot, index) => lock(slot, index));
       el.setAttribute("data-state", "done");
       return;
     }
 
     el.setAttribute("data-state", "run");
-    onStart?.();
     const t0 = performance.now();
     const timer = window.setInterval(() => {
       const t = performance.now() - t0;
@@ -57,8 +56,7 @@ export function useScramble(
       slots.forEach((slot, i) => {
         if (slot.hasAttribute("data-locked")) return;
         if (t >= start + i * stagger) {
-          lock(slot);
-          onLock?.(i, i === slots.length - 1);
+          lock(slot, i);
           return;
         }
         pending++;
@@ -72,6 +70,5 @@ export function useScramble(
     }, tick);
 
     return () => window.clearInterval(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, start, stagger, tick]);
 }

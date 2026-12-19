@@ -4,27 +4,24 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentType }
 import { AboutSlide } from "@/components/slides/AboutSlide";
 import { AchievementsSlide } from "@/components/slides/AchievementsSlide";
 import { ContactSlide } from "@/components/slides/ContactSlide";
-import { EducationSlide } from "@/components/slides/EducationSlide";
-import { ExperienceSlide } from "@/components/slides/ExperienceSlide";
+import { SkillsSlide } from "@/components/slides/SkillsSlide";
 import { HeroSlide } from "@/components/slides/HeroSlide";
 import { ProjectsSlide } from "@/components/slides/ProjectsSlide";
-import { SkillsSlide } from "@/components/slides/SkillsSlide";
 import { slideAt, slides, type SlideId } from "@/data/portfolio";
 import { AnimatedBackground } from "./AnimatedBackground";
 import { BottomBar, DotNav, ProgressBar, TopBar } from "./DeckChrome";
 import { DeckContext } from "./DeckContext";
 import { LightningCursor } from "./LightningCursor";
+import { unlockSound, playClickSound } from "@/lib/sound-effects";
 import { reducedSlideVariants, slideVariants } from "./motion";
 
 /** Order must match `slides` in src/data/portfolio.ts. */
 const SLIDE_COMPONENTS: Record<SlideId, ComponentType> = {
   home: HeroSlide,
   about: AboutSlide,
-  education: EducationSlide,
-  experience: ExperienceSlide,
+  skills: SkillsSlide,
   projects: ProjectsSlide,
   achievements: AchievementsSlide,
-  skills: SkillsSlide,
   contact: ContactSlide,
 };
 
@@ -75,6 +72,22 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
     },
     [onSlideChange, reduce],
   );
+
+  // Unlock audio on the first gesture and add a subtle sound to controls.
+  useEffect(() => {
+    const onPointerDown = () => unlockSound();
+    const onClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest("button, a")) {
+        playClickSound();
+      }
+    };
+    window.addEventListener("pointerdown", onPointerDown, { once: true });
+    window.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("click", onClick);
+    };
+  }, []);
 
   // Keyboard
   useEffect(() => {
@@ -164,12 +177,17 @@ export function SlideDeck({ initialId, onSlideChange }: SlideDeckProps) {
         <AnimatedBackground />
         <ProgressBar index={index} />
         <TopBar onSelect={go} />
-        <main className="relative h-dvh w-full overflow-hidden">
+        <main className="relative h-dvh w-full overflow-hidden" aria-label="Portfolio presentation">
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {slide.label}, slide {index + 1} of {slides.length}
+          </p>
           <AnimatePresence initial custom={dir}>
             <motion.section
               key={slide.id}
+              role="region"
               aria-label={slide.label}
-              className="absolute inset-0"
+              aria-roledescription="slide"
+              className="absolute inset-0 will-change-[transform,opacity]"
               custom={dir}
               variants={reduce ? reducedSlideVariants : slideVariants}
               initial="enter"

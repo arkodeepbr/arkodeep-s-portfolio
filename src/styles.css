@@ -435,64 +435,58 @@
   --fs: clamp(4.5rem, min(14vw, 20vh), 13.75rem);
 }
 
-/* Home hero layout. Text stays in the left column; the transparent portrait
-   is anchored to the bottom-right and sized by viewport width (about 41%),
-   capped so it never grows into the name. Its lower body is cropped by the
-   hero's bottom edge (overflow hidden), and its head starts around the top of
-   the name. Phones: portrait stacks under the buttons. */
-.hero-portrait {
-  --w: min(86vw, 24rem);
-  position: relative;
-  width: var(--w);
-  margin: 2rem auto -4.5rem;
-  pointer-events: none;
-  user-select: none;
-}
-.hero-portrait-clip {
-  height: calc(var(--w) * 1.05);
-  overflow: hidden;
-}
-.hero-portrait-glow {
-  position: absolute;
-  inset: -10% -32% -10%;
-  z-index: -1;
-  background: radial-gradient(
-    closest-side at 50% 52%,
-    color-mix(in oklab, var(--brand-cyan) calc(var(--hero-glow) * 50%), transparent),
-    color-mix(in oklab, var(--brand-indigo) calc(var(--hero-glow) * 28%), transparent) 55%,
-    transparent 100%
-  );
-}
-.hero-portrait-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
+/* Two-column hero composition: copy remains clear on the left, the transparent
+   portrait occupies the right glow and rises from below the hero edge. */
+.hero-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 0.75fr);
+  align-items: stretch;
+  column-gap: clamp(1rem, 4vw, 5rem);
 }
 
-@media (min-width: 48rem) {
-  .hero-copy,
-  .hero-portrait {
-    /* ~41% of the width, never taller than the room available, never wider
-       than 43rem so the name keeps a clear gap on very wide screens. */
-    --w: min(41vw, 85vh, 43rem);
-    --h: calc(var(--w) * 1.4126); /* image is 991 x 1400 */
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.hero-photo {
+  align-self: start;
+  justify-self: end;
+  z-index: 0;
+  width: clamp(25rem, 34vw, 30rem);
+  max-width: 100%;
+  position: relative;
+  left: clamp(1rem, 8vw, 7rem);
+  margin-top: 0;
+  margin-bottom: -5rem;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (max-width: 64rem) {
+  .hero-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 0.65fr);
+    column-gap: 1rem;
   }
-  .hero-portrait {
-    position: fixed;
-    bottom: 0;
-    right: -2vw;
-    left: auto;
-    margin: 0;
-    height: min(var(--h), 84vh);
+
+  .hero-photo {
+    width: clamp(18rem, 36vw, 25rem);
+    margin-bottom: -3rem;
   }
-  .hero-portrait-clip {
-    height: 100%;
+}
+
+@media (max-width: 40rem) {
+  .hero-layout {
+    display: flex;
+    flex-direction: column;
   }
-  .hero-copy {
-    max-width: calc(
-      100vw - var(--w) * 0.92 + 1.5vw - 1.5rem - max(0px, (100vw - 72rem) / 2) - 2.5rem
-    );
+
+  .hero-photo {
+    align-self: center;
+    width: min(19rem, 78vw);
+    margin: 2.5rem auto -5rem;
+    left: 0;
   }
 }
 
@@ -634,7 +628,7 @@
   letter-spacing: 0.005em;
   line-height: 0.95;
   font-size: clamp(3rem, 9vw, 7rem);
-  text-align: right;
+  text-align: center;
   padding-block: 0.08em;
   margin-block: -0.08em;
   background-image: linear-gradient(180deg, var(--metal-top) 25%, var(--metal-bottom) 100%);

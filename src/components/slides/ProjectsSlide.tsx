@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Github, Trophy } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Reveal, RevealGroup } from "@/components/deck/Reveal";
 import { SlideShell } from "@/components/deck/SlideShell";
@@ -52,6 +52,16 @@ function ProjectRow({
   onToggle: () => void;
 }) {
   const panelId = `project-${p.id}`;
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    closeRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => event.key === "Escape" && onToggle();
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onToggle]);
+
   return (
     <article className="border-b border-glass-border">
       <button
@@ -102,7 +112,45 @@ function ProjectRow({
             className="overflow-hidden"
           >
             <div className="px-2 pb-7 pt-1 sm:pl-[4.5rem] sm:pr-4">
-              <p className="text-muted-foreground">{p.summary}</p>
+              <div className="mb-4 flex items-center justify-between gap-4">
+                <p className="text-muted-foreground">{p.summary}</p>
+                <button
+                  ref={closeRef}
+                  type="button"
+                  onClick={onToggle}
+                  className="kicker shrink-0 rounded-full border border-glass-border px-3 py-1.5 hover:text-cyan focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan"
+                >
+                  Close
+                </button>
+              </div>
+              {(p.problem || p.solution) && (
+                <div className="grid gap-4 text-sm md:grid-cols-2">
+                  <div>
+                    <p className="kicker mb-1">Problem</p>
+                    <p className="text-foreground/85">{p.problem}</p>
+                  </div>
+                  <div>
+                    <p className="kicker mb-1">Solution</p>
+                    <p className="text-foreground/85">{p.solution}</p>
+                  </div>
+                </div>
+              )}
+              <p className="mt-4 text-sm text-muted-foreground">
+                <span className="kicker">My contribution</span>
+              </p>
+              {p.implementation && (
+                <div className="mt-5">
+                  <p className="kicker mb-2">Technical implementation</p>
+                  <ul className="space-y-2 text-sm text-foreground/85">
+                    {p.implementation.map((item) => (
+                      <li key={item} className="flex gap-2">
+                        <span className="mt-2 size-1.5 shrink-0 rounded-full bg-gradient-accent" />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {p.award && (
                 <p className="mt-4 flex gap-2 text-sm font-medium">
                   <Trophy className="mt-0.5 size-4 shrink-0 text-winner" />
@@ -117,8 +165,13 @@ function ProjectRow({
                   </li>
                 ))}
               </ul>
+              {p.results && (
+                <p className="mt-5 text-sm font-medium text-winner">
+                  Result: {p.results.join(" · ")}
+                </p>
+              )}
               <div className="mt-5 flex flex-wrap items-center gap-2">
-                {p.tags.map((t) => (
+                {(p.tech ?? p.tags).map((t) => (
                   <span
                     key={t}
                     className="rounded-full bg-secondary px-2.5 py-1 font-mono text-[11px]"

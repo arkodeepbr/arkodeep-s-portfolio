@@ -34,14 +34,14 @@ export function SlideShell({
     <div data-slide-scroll className="no-scrollbar h-full w-full overflow-y-auto">
       <div
         className={cn(
-          "mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center px-6 py-24 sm:px-10 md:py-28 lg:pr-24",
+          "mx-auto flex min-h-full w-full max-w-6xl flex-col justify-center px-6 py-20 sm:px-10 md:py-24 lg:pr-24",
           className,
         )}
       >
         {(kicker || title) && (
-          <header className="mb-10 md:mb-14">
+          <header className="mb-8 text-center md:mb-10">
             {kicker && (
-              <Reveal className="kicker mb-4 flex items-center gap-3">
+              <Reveal className="kicker mb-4 flex items-center justify-center gap-3">
                 <span className="text-gradient font-semibold">{number}</span>
                 <span className="h-px w-8 bg-border" />
                 {kicker}

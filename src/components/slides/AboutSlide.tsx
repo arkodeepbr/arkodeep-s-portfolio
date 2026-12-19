@@ -1,56 +1,74 @@
-import { ProfilePhoto } from "@/components/deck/ProfilePhoto";
+import { BriefcaseBusiness, GraduationCap } from "lucide-react";
+
 import { Reveal, RevealGroup } from "@/components/deck/Reveal";
 import { SlideShell } from "@/components/deck/SlideShell";
-import { about, aboutHighlights, achievements, profile, projects } from "@/data/portfolio";
-import { useProfilePhoto } from "@/hooks/use-profile-photo";
-import { cn } from "@/lib/utils";
+import { about, aboutHighlights, education, experience } from "@/data/portfolio";
 
 export function AboutSlide() {
-  const photo = useProfilePhoto();
-  const stats = [
-    { value: "1st", label: "Prize at Hack4Soc 3.0 (IEEE)" },
-    { value: String(projects.length), label: "Projects built" },
-    { value: String(achievements.length), label: "Hackathon & coding credentials" },
-  ];
-
   return (
-    <SlideShell kicker="About" titleClassName="!text-[clamp(2.75rem,7.5vw,6.5rem)] !leading-[1]" title={<>Building at the edge of <span className="text-gradient">AI, vision & IoT</span>.</>}>
-      {/* Without a photo this is the original two-column grid. Once the photo
-          loads it sits above the text on small screens and tops the right
-          column on large ones. */}
-      <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
-        {photo && (
-          <ProfilePhoto
-            src={photo}
-            alt={profile.name}
-            shape="circle"
-            className="w-36 sm:w-44 lg:col-start-2 lg:row-start-1 lg:mx-auto lg:w-48"
-          />
-        )}
-
-        <Reveal
-          className={cn(
-            "glass rounded-3xl p-7 md:p-9",
-            photo && "lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center",
-          )}
-        >
-          <p className="text-lg leading-relaxed text-foreground/90">{about}</p>
-          <div className="mt-7 flex flex-wrap gap-2">
-            {aboutHighlights.map((h) => (
-              <span key={h} className="rounded-full border border-glass-border bg-secondary/60 px-4 py-1.5 text-sm">
-                {h}
-              </span>
+    <SlideShell
+      kicker="About"
+      titleClassName="text-[clamp(2.75rem,7.5vw,6.5rem)] leading-none"
+      title={
+        <>
+          Building at the edge of <span className="text-gradient">AI, vision & IoT</span>.
+        </>
+      }
+    >
+      <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        <div className="space-y-6">
+          <Reveal className="glass rounded-3xl p-7 md:p-8">
+            <p className="text-lg leading-relaxed text-foreground/90">{about}</p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {aboutHighlights.map((item) => (
+                <span
+                  key={item}
+                  className="rounded-full border border-glass-border bg-secondary/60 px-4 py-1.5 text-sm"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </Reveal>
+        </div>
+        <RevealGroup className="grid gap-4">
+          <Reveal className="glass rounded-3xl p-6">
+            <h3 className="kicker mb-4 flex items-center gap-2">
+              <GraduationCap className="size-4 text-cyan" /> Education
+            </h3>
+            {education.map((item) => (
+              <div
+                key={item.school}
+                className="border-t border-glass-border py-3 first:border-0 first:pt-0"
+              >
+                <div className="flex justify-between gap-4">
+                  <h4 className="font-display text-lg font-semibold">{item.school}</h4>
+                  <span className="kicker text-right">{item.period}</span>
+                </div>
+                <p className="text-sm text-muted-foreground">{item.detail}</p>
+              </div>
             ))}
-          </div>
-        </Reveal>
-
-        <RevealGroup className={cn("grid content-start gap-4", photo && "lg:col-start-2 lg:row-start-2")}>
-          {stats.map((s) => (
-            <Reveal key={s.label} className="glass flex items-center gap-6 rounded-3xl px-6 py-5">
-              <span className="text-gradient font-display text-5xl font-bold tracking-tight">{s.value}</span>
-              <span className="text-muted-foreground">{s.label}</span>
-            </Reveal>
-          ))}
+          </Reveal>
+          <Reveal className="glass rounded-3xl p-6">
+            <h3 className="kicker mb-4 flex items-center gap-2">
+              <BriefcaseBusiness className="size-4 text-indigo" /> Experience
+            </h3>
+            {experience.map((item) => (
+              <div
+                key={item.org}
+                className="border-t border-glass-border py-3 first:border-0 first:pt-0"
+              >
+                <div className="flex justify-between gap-4">
+                  <h4 className="font-display text-lg font-semibold">{item.org}</h4>
+                  <span className="kicker text-right">{item.period}</span>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {item.role}
+                  {item.note ? ` · ${item.note}` : ""}
+                </p>
+              </div>
+            ))}
+          </Reveal>
         </RevealGroup>
       </div>
     </SlideShell>
