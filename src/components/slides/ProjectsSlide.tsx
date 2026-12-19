@@ -128,11 +128,13 @@ function ProjectRow({
                 ))}
               </div>
               {p.screenshot && (
-                <img
-                  src={p.screenshot}
-                  alt={`${p.title} dashboard`}
-                  className="mx-auto mt-6 h-auto max-h-96 max-w-full rounded-2xl border border-glass-border object-contain"
-                />
+                <div className="mt-6 flex w-full min-w-0 justify-center overflow-hidden">
+                  <img
+                    src={p.screenshot}
+                    alt={`${p.title} dashboard`}
+                    className="block h-auto max-h-96 w-auto max-w-full rounded-2xl border border-glass-border object-contain"
+                  />
+                </div>
               )}
               {p.repo && (
                 <Button variant="hero" className="mt-6" asChild>
