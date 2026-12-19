@@ -103,7 +103,9 @@ export const projects: Project[] = [
     date: "Jun 2026",
     summary: "Real-time bicep-curl form detector and calorie estimator, running fully on-device.",
     award: "1st Prize (₹20,000) in a 24-hour overnight hackathon powered by Qualcomm",
+    repo: "https://github.com/arkodeepbr/Fit-sense-ai",
     featured: true,
+    screenshot: "/fitsense-demo.png",
     tags: ["On-device CV", "Quantization", "Privacy-first"],
     points: [
       "Built a real-time bicep-curl form detector and calorie estimator running fully on-device.",
