@@ -68,6 +68,16 @@ export const experience: Experience[] = [
     period: "Nov 2026 – Present",
   },
   {
+    role: "Senior Executive",
+    org: "RVCE ACM Student Chapter",
+    period: "Nov 2026 – Present",
+  },
+  {
+    role: "Web Developer",
+    org: "RVCE ACM Student Chapter",
+    period: "Nov 2026 – Present",
+  },
+  {
     role: "Member",
     org: "Studio Zero",
     note: "formerly Carv Access",
@@ -126,16 +136,18 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "mpuf",
-    title: "MPUF – Multipurpose User-Friendly Device",
-    event: "Experiential Learning",
-    date: "Jan 2026",
-    summary: "Experiential Learning project focused on environmental monitoring.",
-    tags: ["IoT", "Sensors", "Dashboard"],
+    id: "loomvision",
+    title: "LoomVision AI",
+    event: "[EVENT NAME, e.g. final-year project / hackathon]",
+    date: "[MON YYYY]",
+    summary: "Real-time fabric defect detection from a mobile camera using deep learning and computer vision.",
+    award: "Shortlisted for IPMV Conference 2027, Tokyo, Japan",
+    repo: "https://github.com/arkodeepbr/loomvision-",
+    tags: ["PyTorch", "PatchCore", "OpenCV", "Flask-SocketIO", "Twilio"],
     points: [
-      "Designed a device to measure air quality and water quality parameters for pollution monitoring.",
-      "Built a live sensor dashboard tracking temperature, humidity, AQI, turbidity, pH and TDS in real time.",
-      "Gained hands-on experience in sensor integration, data monitoring and analysis.",
+      "Built a real-time system that streams live fabric images from a mobile phone to a cloud AI engine and detects broken threads, loose weaves and stains.",
+      "Implemented Dynamic PatchCore anomaly detection on a pretrained ResNet-18 with a sliding memory bank, so it learns normal fabric without labelled defect images, and suppresses false positives from wrinkles, shadows and embroidery.",
+      "Added temporal debouncing across frames and real-time WhatsApp alerts via Twilio, with a split Vercel frontend and Flask/Render backend.",
     ],
   },
 ];
@@ -148,6 +160,7 @@ export type Achievement = {
 };
 
 export const achievements: Achievement[] = [
+  { title: "IPMV Conference 2027", result: "Shortlisted (Tokyo, Japan)", org: "[ORGANISER]", date: "[MON YYYY]" },
   { title: "Hack4Soc 3.0", result: "1st Place", org: "IEEE", date: "Jun 2026" },
   {
     title: "ET AI Hackathon",
