@@ -63,17 +63,7 @@ export type Experience = {
 
 export const experience: Experience[] = [
   {
-    role: "Senior Associate",
-    org: "RVCE ACM Student Chapter",
-    period: "Nov 2026 – Present",
-  },
-  {
-    role: "Senior Executive",
-    org: "RVCE ACM Student Chapter",
-    period: "Nov 2026 – Present",
-  },
-  {
-    role: "Web Developer",
+    role: "Senior Executive & Web Developer",
     org: "RVCE ACM Student Chapter",
     period: "Nov 2026 – Present",
   },
@@ -138,8 +128,8 @@ export const projects: Project[] = [
   {
     id: "loomvision",
     title: "LoomVision AI",
-    event: "[EVENT NAME, e.g. final-year project / hackathon]",
-    date: "[MON YYYY]",
+    event: "1st Year Project",
+    date: "Aug 2026",
     summary: "Real-time fabric defect detection from a mobile camera using deep learning and computer vision.",
     award: "Shortlisted for IPMV Conference 2027, Tokyo, Japan",
     repo: "https://github.com/arkodeepbr/loomvision-",
