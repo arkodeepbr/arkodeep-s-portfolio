@@ -127,6 +127,13 @@ function ProjectRow({
                   </span>
                 ))}
               </div>
+              {p.screenshot && (
+                <img
+                  src={p.screenshot}
+                  alt={`${p.title} dashboard`}
+                  className="mt-6 w-full rounded-2xl border border-glass-border"
+                />
+              )}
               {p.repo && (
                 <Button variant="hero" className="mt-6" asChild>
                   <a href={p.repo} target="_blank" rel="noreferrer">
