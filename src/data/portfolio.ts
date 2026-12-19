@@ -183,7 +183,7 @@ export const skills = {
 
 export const languages = [
   { name: "Bengali", level: "Native" },
-  { name: "English", level: "Professional" },
+  { name: "English", level: "Full Professional" },
   { name: "Hindi", level: "Full Professional" },
 ];
 
