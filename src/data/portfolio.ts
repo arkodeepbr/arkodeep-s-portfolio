@@ -118,6 +118,7 @@ export const projects: Project[] = [
     date: "Oct 2026",
     summary:
       "AI business assistant for merchants — Expo / React Native app, FastAPI backend and an English & Hindi voice assistant.",
+    screenshot: "/merchant-dashboard.png",
     repo: "https://github.com/arkodeepbr/ai-business-partner-for-merchants",
     tags: ["Expo / React Native", "FastAPI", "PostgreSQL", "LLM"],
     points: [
